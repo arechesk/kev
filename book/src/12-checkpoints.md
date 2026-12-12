@@ -157,7 +157,7 @@ m.head.temperature = meta.temperature if opts.temperature is None else opts.temp
 | merged bf16 | Меньше | Быстрее ~15% | Ближе, чем unmerged |
 | unmerged bf16 | Меньше | Медленнее | Дальше от fp32 |
 
-Для Kev-4B на 24 development-записях merged bf16 дал `max |dp|` 0.017 против 0.029 у unmerged и 0 против 1 смены argmax. Для Kev-27B, который обучался с `--weights_dtype bf16`, адаптер по умолчанию остаётся несliтым; fused serving сливает его, и расхождение с unmerged составляет `max |dp|` 0.009 при 0 сменах argmax на 280 вопросах (`runs/fused-27b-h200`).
+Для Kev-4B на 24 development-записях merged bf16 дал `max |dp|` 0.017 против 0.029 у unmerged и 0 против 1 смены argmax. Для Kev-27B, который обучался с `--weights_dtype bf16`, адаптер по умолчанию остаётся несведённым; fused serving сливает его, и расхождение с unmerged составляет `max |dp|` 0.009 при 0 сменах argmax на 280 вопросах (`runs/fused-27b-h200`).
 
 `KEV_MERGE=0` имеет смысл для отладки и для адаптеров с обучаемыми embeddings. В продакшене merged обычно быстрее и ближе к эталону.
 

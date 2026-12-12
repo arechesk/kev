@@ -107,7 +107,7 @@ sed -n '1,160p' evals/v7/decision-v7/manifest.json
 # загрузить partition через канонический код (проверит sha256/count)
 uv run python -c "from kev.suite import load_split; rows=load_split('evals/v4/transfer-v4','development'); print(len(rows))"
 
-# тест читаетcя только явно
+# тест читается только явно
 uv run python -c "from kev.suite import load_split; rows=load_split('evals/v4/transfer-v4','test', allow_test=True); print(len(rows))"
 ```
 

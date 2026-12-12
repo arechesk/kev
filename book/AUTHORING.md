@@ -1,8 +1,9 @@
 # Kev book: authoring brief
 
 This file is for the people and agents writing `book/src/`. It is not part of the PDF.
-`book/PLAN.md` is the original outline; this file is the current contract for the expanded
-edition (250+ A4 pages).
+`book/PLAN.md` is the outline and status board; this file is the contract for the manuscript.
+The current build is 508 A4 pages across seven parts plus appendices; chapters 45-54 live in
+part VII (`book.yaml`). Chapter numbers below match the files on disk.
 
 ## Voice and language
 
@@ -31,7 +32,9 @@ edition (250+ A4 pages).
 - Code: fenced blocks with a language tag. Long listings may span pages.
 - Math: plain text or LaTeX-like inline code; the build does not run MathJax. Prefer
   `p_i = exp(z_i / T) / sum_j exp(z_j / T)` in a code block or italic prose.
-- No HTML except the include directives below.
+- No raw HTML except include directives and the figure block below. The build converts
+  `<div class="figure"><img src="..."><div class="figure-caption">...</div></div>` into a
+  numbered LaTeX figure, so figures keep the same syntax in Markdown and PDF.
 
 ## Includes
 
@@ -55,8 +58,7 @@ code sketch; do not invent an include. For everything else, put the code inline.
 ## Length and depth
 
 Target 2,400–3,200 words per chapter (Russian words, excluding code and tables). Critical
-chapters (24, 25, 30, 31, 32) may reach 3,500–4,500 words. The PDF needs ~250 pages; a
-chapter that is only 1,200 words is a stub and will be sent back.
+chapters (24, 25, 30, 31, 32) may reach 3,500–4,500 words. The PDF is 508 pages, so a chapter that is only 1,200 words is a stub and will be sent back.
 
 Every chapter must contain:
 
@@ -310,7 +312,7 @@ Checkpoint format; `LoadOptions`; a minimal FastAPI service; tokenization parity
 cache; quantization; ONNX/gguf options; health/metrics; concurrency; correctness tests;
 versioning. Include a minimal server listing and a load-test plan. Trap: train/serve skew.
 
-### 30. Сквозной проект: support triage (`30-end-to-end.md`, 3,500–4,500)
+### 30. Сквозной проект: logistics exception triage (`30-end-to-end.md`, 3,500–4,500)
 
 One complete project from interviews to deployed endpoint: define 5 questions; collect 2–5k
 labelled tickets; split; baseline; train delta on Kev or tiny model; calibrate; evaluate with
@@ -358,14 +360,14 @@ resume, `--save_every_minutes`, `--stop_after`; memory math for 4B/9B/27B; when 
 LoRA; cost. Include a table of configurations and a failure checklist. Do not claim a run
 you did not do; use AGENTS/PLAN numbers with provenance.
 
-### 36. Продвинутые лоссы и negative results (`36-advanced-losses.md`, 2,400–3,000)
+### 39. Продвинутые лоссы и negative results (`39-advanced-losses.md`, 2,400–3,000)
 
 Permutation KL, anchor KL, RPS, soft targets, label smoothing, Brier, focal; what Kev tried,
 what shipped, what did not; how to run an ablation; how to read a negative result; guard
 sizing. Include a table of loss → target → status → when to try. Emphasize not repeating
 failed experiments without a new hypothesis.
 
-### 37. Оценка, статистика и release (`37-release.md`, 2,600–3,200)
+### 41. Оценка, статистика и release (`41-release.md`, 2,600–3,200)
 
 Paired record-clustered bootstrap; McNemar and sample size; guards; test-once; selecting one
 candidate; release checklist; model card; claims.json; Hub publish; versioning; rollback.
@@ -377,19 +379,19 @@ Reference for `kev.train`, `benchmark`, `experiment`, `rounds`, `autoresearch`, 
 `publish`, `calibrate`, `compare`, `jev`, `evaluate` (legacy). For each: purpose, key flags,
 one example, where outputs go. Use tables; no long prose.
 
-### 39. Переменные окружения и конфигурация (`39-env-config.md`, 1,800–2,400)
+### 42. Переменные окружения и конфигурация (`42-env-config.md`, 1,800–2,400)
 
 `KEV_*` table; `LoadOptions`; model sizes; context/limits; dtype/merge/backend/fused/cuda
 graphs/prefix cache; Modal env; precedence and defaults. Include a table env → values →
 effect → default. Trap: env is process-wide; `KEV_TEMPERATURE=1.0` raw logits.
 
-### 40. Troubleshooting (`40-troubleshooting.md`, 2,400–3,000)
+### 43. Troubleshooting (`43-troubleshooting.md`, 2,400–3,000)
 
 Symptom → likely cause → check → fix for: OOM, dtype, MPS, MLX, fla/triton, CUDA graphs, Hub
 auth, missing partitions, slow server, bad calibration, NaN loss, resume mismatch, tokenizer
 mismatch, Ollama model not fitting. Use a table and short subsections. Include exact commands.
 
-### 41. Глоссарий (`41-glossary.md`, 1,800–2,400)
+### 44. Глоссарий (`44-glossary.md`, 1,800–2,400)
 
 60–100 terms, alphabetical, 1–2 sentences each. Include state, question, option, choice, noul,
 score, pointer head, prefill, decoder, encoder, LoRA, delta, full FT, temperature, ECE,

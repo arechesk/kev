@@ -199,7 +199,7 @@ sed\PYG{+w}{ }\PYGZhy{}n\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}1,160p\PYGZsq{}}\PYG{+w
 \PYG{c+c1}{\PYGZsh{} загрузить partition через канонический код (проверит sha256/count)}
 uv\PYG{+w}{ }run\PYG{+w}{ }python\PYG{+w}{ }\PYGZhy{}c\PYG{+w}{ }\PYG{l+s+s2}{\PYGZdq{}from kev.suite import load\PYGZus{}split; rows=load\PYGZus{}split(\PYGZsq{}evals/v4/transfer\PYGZhy{}v4\PYGZsq{},\PYGZsq{}development\PYGZsq{}); print(len(rows))\PYGZdq{}}
 
-\PYG{c+c1}{\PYGZsh{} тест читаетcя только явно}
+\PYG{c+c1}{\PYGZsh{} тест читается только явно}
 uv\PYG{+w}{ }run\PYG{+w}{ }python\PYG{+w}{ }\PYGZhy{}c\PYG{+w}{ }\PYG{l+s+s2}{\PYGZdq{}from kev.suite import load\PYGZus{}split; rows=load\PYGZus{}split(\PYGZsq{}evals/v4/transfer\PYGZhy{}v4\PYGZsq{},\PYGZsq{}test\PYGZsq{}, allow\PYGZus{}test=True); print(len(rows))\PYGZdq{}}
 \end{Verbatim}
 \end{kevcodebox}

@@ -219,6 +219,8 @@ row 2: [state] [question 2 branch]
 
 ## 5.4 Почему гибридные и рекуррентные слои требуют row form
 
+<div class="figure"><img src="assets/diagrams/packed-vs-rows.png" alt="packed-vs-rows"/><div class="figure-caption">Рисунок 5.2. Один packed-проход с block-causal mask и row form для hybrid backbone. В packed-записи ветки изолированы маской; в row form state прогоняется отдельно для каждого вопроса, зато состояние DeltaNet не смешивает ветки.</div></div>
+
 У Qwen3.5/Qwen3.8 в Kev есть гибридные конфигурации: часть слоёв — обычное attention, часть — Gated DeltaNet (линейное attention/рекуррентный путь). Проблема в том, что рекуррентный слой обновляет своё состояние последовательно по токенам. Ему недостаточно «запретить» чтение чужого токена в маске внимания: само состояние уже прошло через этот токен.
 
 Именно поэтому `DecisionModel` в `kev/model.py` выбирает режим по конфигурации:

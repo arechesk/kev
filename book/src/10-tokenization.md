@@ -47,6 +47,8 @@ def user_tokens(tok, text):
 
 ## 10.3 Анатомия одной записи
 
+<div class="figure"><img src="assets/diagrams/mask-visibility.png" alt="mask-visibility"/><div class="figure-caption">Рисунок 10.1. Кто кого видит в packed-записи: state виден всем, ветки не видят друг друга, аргументы вариантов не видят соседние варианты.</div></div>
+
 `encode` собирает запись так:
 
 ```diagram

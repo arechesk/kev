@@ -64,6 +64,12 @@ state + typed question + options  \PYGZhy{}\PYGZgt{}  answer (+ confidence/score
 
 \section{Как выглядит последовательность}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{assets/diagrams/laya-sequence.png}
+\caption{Последовательность Laya: инструкция и варианты идут в одном encoder-входе, \texttt{{[}MASK{]}} перед каждым вариантом служит позицией чтения score.}
+\end{figure}
+
 Laya строит одну последовательность:
 
 \begin{kevcodebox}{Схема}
@@ -209,7 +215,7 @@ Attention & Bidirectional внутри окна & Causal / block-causal \\
 \item
   Репозиторий: \texttt{https://github.com/nandhakishorm/laya}
 \item
-  Ревизия, разобранная в книге: \texttt{a3f64e7} (локальный clone: \texttt{/tmp/laya})
+  Клонируется в \texttt{book/external/laya} (см. PLAN.md, раздел 5.2). Ссылки в книге --- в форме \texttt{laya@\textless{}commit\textgreater{}:\textless{}path\textgreater{}}.
 \item
   Ключевые файлы: \texttt{laya/common.py}, \texttt{laya/fast.py}, README
 \end{itemize}
@@ -228,6 +234,23 @@ Attention & Bidirectional внутри окна & Causal / block-causal \\
   Это архитектурно проще в некоторых местах, но отличается от Kev по mask/branch/multi-question механике.
 \end{itemize}
 
+\section*{Упражнения}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Нарисуйте последовательность Laya для вопроса \texttt{choice} с тремя вариантами и укажите, из каких позиций читает scorer.
+\item
+  Почему в encoder-подходе варианты не «видят друг друга» естественным образом, а в decoder-подходе для этого нужна маска?
+\item
+  Что изменится, если поставить \texttt{{[}MASK{]}} не перед текстом варианта, а после? Проверьте на реальной модели и объясните разницу.
+\item
+  Чем ограничение ModernBERT в 512 токенов отличается от ограничения Kev в 8 192 токена state?
+\item
+  Сравните контракты Laya и Kev для \texttt{score}-вопроса. Где легче ошибиться при переводе запроса из одного контракта в другой?
+\end{enumerate}
+
 \section*{Источники}
 
 \begin{itemize}
@@ -235,7 +258,7 @@ Attention & Bidirectional внутри окна & Causal / block-causal \\
 \item
   Laya repository: https://github.com/nandhakishorm/laya
 \item
-  Разобранная ревизия: \texttt{a3f64e7} (локальный clone \texttt{/tmp/laya})
+  Клон для сверки: \texttt{book/external/laya}
 \item
   Локальные файлы: \texttt{laya/common.py}, \texttt{README.md}
 \end{itemize}

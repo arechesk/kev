@@ -14,6 +14,12 @@
 
 \section{\texttt{decide.py}: минимальный production-shaped клиент}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{assets/diagrams/tev-pipeline.png}
+\caption{Пайплайн Tev: сборка датасета, chat-SFT на LoRA и инференс через chat API с ограничением формата ответа.}
+\end{figure}
+
 \texttt{decide.py} намеренно написан на стандартной библиотеке Python. Это полезно для учебного репозитория: легко читать и запускать.
 
 \subsection*{Валидация payload}
@@ -288,7 +294,7 @@ preview settings \PYGZhy{}\PYGZgt{} upload train/dev \PYGZhy{}\PYGZgt{} create f
 \item
   Репозиторий: \texttt{https://github.com/togethercomputer/tev1}
 \item
-  Ревизия, разобранная в книге: \texttt{1dde778} (локальный clone: \texttt{/tmp/tev1})
+  Клон для сверки: \texttt{book/external/tev1}; ссылки в тексте --- в форме \texttt{tev1@\textless{}commit\textgreater{}:\textless{}path\textgreater{}}
 \end{itemize}
 
 \section*{Источники}
@@ -297,8 +303,6 @@ preview settings \PYGZhy{}\PYGZgt{} upload train/dev \PYGZhy{}\PYGZgt{} create f
 \tightlist
 \item
   Tev repository: https://github.com/togethercomputer/tev1
-\item
-  Разобранная ревизия: \texttt{1dde778} (локальный clone \texttt{/tmp/tev1})
 \item
   Локальные файлы: \texttt{examples/decide.py}, \texttt{finetune.py}, \texttt{evals/metric.py}, \texttt{evals/eval.py}
 \end{itemize}

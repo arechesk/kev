@@ -70,6 +70,12 @@ id
 
 \section{Анатомия одной записи}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{assets/diagrams/mask-visibility.png}
+\caption{Кто кого видит в packed-записи: state виден всем, ветки не видят друг друга, аргументы вариантов не видят соседние варианты.}
+\end{figure}
+
 \texttt{encode} собирает запись так:
 
 \begin{kevcodebox}{Схема}

@@ -110,6 +110,12 @@ laya/
 
 \section{Fast path (\texttt{fast.py})}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{assets/diagrams/laya-fastpath.png}
+\caption{Fast path Laya: та же математика, но батч собирается заранее, а marker-позиции читаются одним gather вместо Python-цикла.}
+\end{figure}
+
 \texttt{fast.py} содержит более быстрый путь исполнения для инференса. Типичные задачи fast path:
 
 \begin{itemize}
@@ -209,6 +215,20 @@ Laya полезно изучать рядом с Kev, потому что она
 
 Но когда нужен строгий multi-question контракт в одном запросе и decoder-backbone совместимость, Kev-архитектура естественнее.
 
+\section{Где Laya ошибается чаще всего}
+
+Три места в коде Laya опасны при переносе на свой датасет, и они не связаны с архитектурой.
+
+\textbf{Порядок вариантов в \texttt{score}.} В \texttt{render\_options()} уровень \texttt{score} идёт в каноническом порядке, а \texttt{choice} --- в порядке ключей словаря. Если вы перемешаете уровни \texttt{score}, скаляр score потеряет смысл: модель обучится на порядке, которого в инференсе не будет. Перемешивать можно только \texttt{choice}, и только если ответ хранится как ключ, а не как буква.
+
+\textbf{Маркеры и \texttt{{[}MASK{]}}.} Позиция маркера перед текстом варианта или после него даёт разные hidden states. Если вы поменяли порядок в \texttt{build\_head()}, метрики на старом чекпоинте станут недействительными. Это относится и к карточкам: подпись «Laya на задаче X» верна только для той ревизии \texttt{common.py}, на которой обучали.
+
+\textbf{Усечение state.} \texttt{build\_sequence()} молча отбрасывает токены, и статистика усечения есть, но её надо проверять. Если 30\% примеров обрезаны справа, модель систематически не видит конец документов, и никакая калибровка это не исправит. Проверяйте долю усечений перед каждым обучением, как Kev проверяет \texttt{state\_truncated}.
+
+\begin{kevcallout}{Ловушка}{trap}
+Самая тихая из трёх --- усечение. Метрика точности может остаться приличной, потому что модель учится по началу документа, а документы в выборке похожи. На реальном трафике с длинными входами то же решение рушится.
+\end{kevcallout}
+
 \section*{Источник}
 
 \begin{itemize}
@@ -216,7 +236,7 @@ Laya полезно изучать рядом с Kev, потому что она
 \item
   Репозиторий: \texttt{https://github.com/nandhakishorm/laya}
 \item
-  Ревизия: \texttt{a3f64e7} (локальный clone: \texttt{/tmp/laya})
+  Клон для сверки: \texttt{book/external/laya}; ссылки в тексте --- в форме \texttt{laya@\textless{}commit\textgreater{}:\textless{}path\textgreater{}}
 \item
   Файлы: \texttt{laya/common.py}, \texttt{laya/fast.py}, \texttt{README.md}
 \end{itemize}
@@ -227,8 +247,6 @@ Laya полезно изучать рядом с Kev, потому что она
 \tightlist
 \item
   Laya repository: https://github.com/nandhakishorm/laya
-\item
-  Разобранная ревизия: \texttt{a3f64e7} (локальный clone \texttt{/tmp/laya})
 \item
   Локальные файлы: \texttt{laya/common.py}, \texttt{laya/fast.py}, \texttt{laya/agent.py}, \texttt{README.md}
 \end{itemize}

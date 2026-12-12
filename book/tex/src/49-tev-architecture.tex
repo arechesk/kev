@@ -93,6 +93,12 @@ Tev задаёт это двумя уровнями.
 
 \section{Как Tev выбирает ответ}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{assets/diagrams/tev-flow.png}
+\caption{Tev решает задачу через обычный chat-контракт: payload превращается в сообщения, модель отвечает буквой, regex ограничивает выход.}
+\end{figure}
+
 Схема inference:
 
 \begin{kevcodebox}{Схема}
@@ -182,6 +188,23 @@ Tev проще внедрить в существующий LLM endpoint. Kev с
 
 \section{Где смотреть в репозитории Tev}
 
+Клон репозитория для сверки: \texttt{git\ clone\ -\/-depth\ 1\ https://github.com/togethercomputer/tev1\ book/external/tev1}. Дальше все ссылки в книге идут в форме \texttt{tev1@\textless{}commit\textgreater{}:\textless{}path\textgreater{}}. Ревизию в тексте главы сверяйте с той, что лежит в клоне, потому что схема и рецепт могут измениться.
+
+\begin{kevcodebox}{Дерево}
+\begin{Verbatim}[commandchars=\\\{\}]
+book/external/tev1/
+  README.md
+  examples/decide.py         \PYGZsh{} inference payload + validation + regex/logprobs
+  examples/train\PYGZus{}together.py \PYGZsh{} preview/launch recipe for Together fine\PYGZhy{}tuning
+  build\PYGZus{}dataset.py           \PYGZsh{} сборка train/dev/test JSONL
+  docs/DATASET.md
+  docs/TRAINING.md
+  docs/EVALUATION.md
+\end{Verbatim}
+\end{kevcodebox}
+
+Перед написанием кода/листингов книгу нужно сверять с конкретной ревизией (\texttt{repo@commit:path}), потому что recipe и schema могут меняться.
+
 \begin{kevcodebox}{Дерево}
 \begin{Verbatim}[commandchars=\\\{\}]
 /tmp/tev1/
@@ -210,6 +233,18 @@ Tev проще внедрить в существующий LLM endpoint. Kev с
 \item
   \textbf{Data/schema drift:} если поменять формат options, нужно переобучать/переоценивать.
 \end{itemize}
+
+\section{Что было бы видно в отчёте, если бы это была наша модель}
+
+Tev не публикует отчётов в формате \texttt{rows.json}, но если бы публиковал, для сравнения с Kev нужны те же колонки. Набор отчёта, который Kev пишет через \texttt{kev.benchmark}, задаётся \texttt{report.json}: accuracy, ECE, Brier, NLL, coverage@error и AURC. У Tev по отдельности измеряются другие вещи. Разница не в качестве моделей, а в том, что именно считается ответом.
+
+Одна и та же задача даёт разный ответ в двух моделях. Kev возвращает распределение по вариантам и уверенность по этим вариантам. Tev возвращает букву и \texttt{logprobs} на токене буквы. Сравнивать их ECE нельзя напрямую: у Kev вероятность относится к варианту, у Tev к токену. Нормировать \texttt{logprobs} букв по всем допустимым буквам можно, но это оценка, а не измерение.
+
+Для практики это значит одну вещь. Если вы сравниваете Tev и Kev на одном наборе, считайте accuracy и cost of error одинаково, а калибровку --- по каждой модели собственным способом. Нельзя поставить рядом «ECE 0.04» у одной и «ECE 0.03» у другой, если эти ECE получены из разных распределений.
+
+\begin{kevcallout}{Практика}{practice}
+Возьмите 100 записей, прогоните через оба контракта, сравните не только выбор, но и уверенность. Если Tev уверен на 0.99 буквой A, а Kev распределил 0.55 на A и 0.40 на B, это одна и та же accuracy и совершенно разный продукт.
+\end{kevcallout}
 
 \section*{Что запомнить}
 

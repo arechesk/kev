@@ -67,10 +67,16 @@ LoRA добавляет к выбранным линейным проекция�
 \texttt{-\/-special\_embeddings\ 1} добавляет ещё один обучаемый параметр: строки embedding для пяти служебных токенов. Обычно они не нужны --- LoRA и так адаптирует представления, --- но на маленьких базах или при сильном сдвиге домена могут помочь. Это отдельный флаг, а не часть \texttt{lora\_targets}.
 
 \begin{kevcallout}{Под капотом}{accent}
-LoRA применяется в fp32 и сливается с базой в fp32 с одним округлением до целевого dtype (\texttt{LoadOptions.merge}). В bf16 это быстрее примерно на 15\% и ближе к fp32-числам, чем несmerged-адаптер: для Kev-4B на 24 development-записях \texttt{max\ \textbar{}dp\textbar{}} 0.017 против 0.029 и 0 против 1 смены argmax. Адаптеры с обучаемыми token embeddings не сливаются: их нельзя корректно свернуть в матрицу.
+LoRA применяется в fp32 и сливается с базой в fp32 с одним округлением до целевого dtype (\texttt{LoadOptions.merge}). В bf16 это быстрее примерно на 15\% и ближе к fp32-числам, чем несведённый адаптер: для Kev-4B на 24 development-записях \texttt{max\ \textbar{}dp\textbar{}} 0.017 против 0.029 и 0 против 1 смены argmax. Адаптеры с обучаемыми token embeddings не сливаются: их нельзя корректно свернуть в матрицу.
 \end{kevcallout}
 
 \section{Pointer head: как текст превращается в вероятность}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{assets/diagrams/pointer-head.png}
+\caption{Pointer head оценивает варианты: hidden state на \texttt{\textless{}decide\textgreater{}} сравнивается с состояниями на границах \texttt{\textless{}/opt\textgreater{}}, softmax превращает скаляры в распределение.}
+\end{figure}
 
 Голова --- это единственное место, где модель принимает решение. Она не смотрит на весь текст, а сравнивает две вещи:
 
