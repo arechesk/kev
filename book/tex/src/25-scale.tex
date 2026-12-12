@@ -74,11 +74,11 @@ Kev стоит на втором уровне. Qwen3.5 или Qwen3.8 даёт �
 
 В игрушке вы обновляли все параметры. У 4B-базы это 4 миллиарда весов, и полное обновление требует памяти на градиенты и состояния оптимизатора: примерно в четыре раза больше, чем веса, даже в bf16. LoRA обходит это, обучая маленькие матрицы поверх замороженных слоёв.
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-W (заморожена, d×d)  +  B (d×r) @ A (r×d)   ,  r \PYGZlt{}\PYGZlt{} d
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{LoRA-разложение}
+\[
+W' = W + BA, \qquad W \in \mathbb{R}^{d\times d},\; B \in \mathbb{R}^{d\times r},\; A \in \mathbb{R}^{r\times d},\quad r \ll d
+\]
+\end{kevformula}
 
 При \texttt{r=16} и \texttt{d=2560} одна пара матриц --- это около 82 тысяч параметров вместо 6.5 миллиона. Kev использует \texttt{lora\_alpha\ =\ 2\ *\ r}, поэтому масштаб обновления не зависит от \texttt{r} при смене ранга.
 

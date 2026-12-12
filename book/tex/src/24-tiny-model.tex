@@ -8,11 +8,11 @@
 
 Три решения, три варианта, один текстовый вход:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{YAML}
 \begin{Verbatim}[commandchars=\\\{\}]
-state: \PYGZdq{}the package with my order arrived two weeks late\PYGZdq{}
-options: shipping | billing | access
-answer: shipping
+\PYG{n+nt}{state}\PYG{p}{:}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}}\PYG{l+s}{the}\PYG{n+nv}{ }\PYG{l+s}{package}\PYG{n+nv}{ }\PYG{l+s}{with}\PYG{n+nv}{ }\PYG{l+s}{my}\PYG{n+nv}{ }\PYG{l+s}{order}\PYG{n+nv}{ }\PYG{l+s}{arrived}\PYG{n+nv}{ }\PYG{l+s}{two}\PYG{n+nv}{ }\PYG{l+s}{weeks}\PYG{n+nv}{ }\PYG{l+s}{late}\PYG{l+s}{\PYGZdq{}}
+\PYG{n+nt}{options}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{shipping}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{|}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{billing}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{|}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{access}
+\PYG{n+nt}{answer}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{shipping}
 \end{Verbatim}
 \end{kevcodebox}
 
@@ -68,7 +68,7 @@ answer: shipping
 
 Kev не кодирует state и каждый вариант отдельными запросами. Он собирает одну последовательность: state, затем варианты, каждый со своим маркером границы. Для нашей игрушки маркер один --- \texttt{\textless{}opt\textgreater{}}.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 [ the package ... late ] [ payments invoices ... billing \PYGZlt{}opt\PYGZgt{} ] [ delivery ... shipping \PYGZlt{}opt\PYGZgt{} ] [ login ... access \PYGZlt{}opt\PYGZgt{} ]
          сегмент 0                        сегмент 1                          сегмент 2                       сегмент 3
@@ -101,7 +101,7 @@ Kev не кодирует state и каждый вариант отдельны�
 
 Нужна блочно-каузальная маска: токен видит все предыдущие токены своего сегмента и все токены сегмента 0 (state), но не видит другие сегменты. Для записи выше матрица выглядит так (\texttt{■} --- можно смотреть, \texttt{·} --- нельзя):
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
         state   opt1   opt2   opt3
 state    ■■■    ···    ···    ···
@@ -263,20 +263,20 @@ probabilities & \texttt{softmax(logits\ /\ T)} & \texttt{(B,\ K)} \\
 
 Прогон на контейнере с двумя vCPU (10 декабря 2026, \texttt{python3\ tiny\_decision.py}) даёт:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Вывод}
 \begin{Verbatim}[commandchars=\\\{\}]
-epoch  1  loss 1.133
-epoch  7  loss 0.976
-epoch 12  loss 0.621
-parameters 76,416
-test accuracy 0.572
-temperature 2.70
-NLL  raw 1.097  calibrated 0.907
-ECE  raw 0.190  calibrated 0.046
-the package with my order arrived two weeks late
-  access    0.377
-  shipping  0.361
-  billing   0.262
+\PYG{g+go}{epoch  1  loss 1.133}
+\PYG{g+go}{epoch  7  loss 0.976}
+\PYG{g+go}{epoch 12  loss 0.621}
+\PYG{g+go}{parameters 76,416}
+\PYG{g+go}{test accuracy 0.572}
+\PYG{g+go}{temperature 2.70}
+\PYG{g+go}{NLL  raw 1.097  calibrated 0.907}
+\PYG{g+go}{ECE  raw 0.190  calibrated 0.046}
+\PYG{g+go}{the package with my order arrived two weeks late}
+\PYG{g+go}{  access    0.377}
+\PYG{g+go}{  shipping  0.361}
+\PYG{g+go}{  billing   0.262}
 \end{Verbatim}
 \end{kevcodebox}
 

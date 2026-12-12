@@ -81,12 +81,12 @@
 
 Контрастивная пара --- две записи, которые отличаются одним фактом, а правильные ответы у них разные. Это самый сильный способ научить модель читать state, а не угадывать по теме.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{YAML}
 \begin{Verbatim}[commandchars=\\\{\}]
-state A: \PYGZdq{}The order arrived on March 3. The customer wants a refund.\PYGZdq{}
-state B: \PYGZdq{}The order arrived on March 3. The customer wants an exchange.\PYGZdq{}
-question: \PYGZdq{}What does the customer want?\PYGZdq{}
-answer A: refund      answer B: exchange
+\PYG{n+nt}{state A}\PYG{p}{:}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}}\PYG{l+s}{The}\PYG{n+nv}{ }\PYG{l+s}{order}\PYG{n+nv}{ }\PYG{l+s}{arrived}\PYG{n+nv}{ }\PYG{l+s}{on}\PYG{n+nv}{ }\PYG{l+s}{March}\PYG{n+nv}{ }\PYG{l+s}{3.}\PYG{n+nv}{ }\PYG{l+s}{The}\PYG{n+nv}{ }\PYG{l+s}{customer}\PYG{n+nv}{ }\PYG{l+s}{wants}\PYG{n+nv}{ }\PYG{l+s}{a}\PYG{n+nv}{ }\PYG{l+s}{refund.}\PYG{l+s}{\PYGZdq{}}
+\PYG{n+nt}{state B}\PYG{p}{:}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}}\PYG{l+s}{The}\PYG{n+nv}{ }\PYG{l+s}{order}\PYG{n+nv}{ }\PYG{l+s}{arrived}\PYG{n+nv}{ }\PYG{l+s}{on}\PYG{n+nv}{ }\PYG{l+s}{March}\PYG{n+nv}{ }\PYG{l+s}{3.}\PYG{n+nv}{ }\PYG{l+s}{The}\PYG{n+nv}{ }\PYG{l+s}{customer}\PYG{n+nv}{ }\PYG{l+s}{wants}\PYG{n+nv}{ }\PYG{l+s}{an}\PYG{n+nv}{ }\PYG{l+s}{exchange.}\PYG{l+s}{\PYGZdq{}}
+\PYG{n+nt}{question}\PYG{p}{:}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}}\PYG{l+s}{What}\PYG{n+nv}{ }\PYG{l+s}{does}\PYG{n+nv}{ }\PYG{l+s}{the}\PYG{n+nv}{ }\PYG{l+s}{customer}\PYG{n+nv}{ }\PYG{l+s}{want?}\PYG{l+s}{\PYGZdq{}}
+\PYG{n+nt}{answer A: refund      answer B}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{exchange}
 \end{Verbatim}
 \end{kevcodebox}
 

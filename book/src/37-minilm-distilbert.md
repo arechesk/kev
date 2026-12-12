@@ -20,7 +20,7 @@ Encoder смотрит на текст двунаправленно: кажды�
 
 Самый простой и безопасный способ.
 
-```text
+```pseudocode
 (state, question, option_1) -> score_1
 (state, question, option_2) -> score_2
 (state, question, option_3) -> score_3
@@ -33,7 +33,7 @@ softmax([score_1, score_2, score_3])
 
 Все варианты в одном входе:
 
-```text
+```diagram
 [CLS] state question [SEP] option_1 [SEP] option_2 [SEP] option_3 [SEP]
 ```
 

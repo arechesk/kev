@@ -8,7 +8,7 @@ Suite в Kev — это замороженный набор записей с м
 
 Типичный каталог suite выглядит так:
 
-```text
+```tree
 evals/<version>/<name>/
   manifest.json
   train.jsonl          # может отсутствовать для eval-only suite

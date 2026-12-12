@@ -6,7 +6,7 @@
 
 Базовая петля RL:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 state\PYGZus{}t  \PYGZhy{}\PYGZhy{}(policy / agent)\PYGZhy{}\PYGZhy{}\PYGZgt{}  action\PYGZus{}t
    \PYGZca{}                               |
@@ -39,10 +39,10 @@ state\PYGZus{}t  \PYGZhy{}\PYGZhy{}(policy / agent)\PYGZhy{}\PYGZhy{}\PYGZgt{}  
 State & Что агент видит сейчас & Текст тикета, метаданные клиента, история \\
 Action & Что агент делает & \texttt{billing}, \texttt{support}, \texttt{escalate} \\
 Reward & Числовой сигнал качества & +1 если решено без переоткрытия, -1 если ошибка \\
-Policy & Правило выбора действия & \(\\pi(a \\mid s)\) --- вероятность действия в состоянии \\
+Policy & Правило выбора действия & \(\pi(a \mid s)\) --- вероятность действия в состоянии \\
 Trajectory & Последовательность шагов & \(s_0,a_0,r_0,s_1,a_1,r_1,...\) \\
-Return & Накопленная награда & \(G_t = r_t + \\gamma r_{t+1} + ...\) \\
-Discount \(\\gamma\) & Насколько важны будущие награды & 0.99 --- будущее важно, 0 --- только текущий шаг \\
+Return & Накопленная награда & \(G_t = r_t + \gamma r_{t+1} + ...\) \\
+Discount \(\gamma\) & Насколько важны будущие награды & 0.99 --- будущее важно, 0 --- только текущий шаг \\
 \end{longtable}
 
 В decision-модели действие часто дискретное и уже похоже на \texttt{choice}: выбрать один вариант. Разница в том, что в supervised-данных «правильный вариант» дан заранее, а в RL качество действия проявляется через reward.
@@ -69,16 +69,11 @@ Reward должен измерять то, что вы действительн�
 
 Практическое правило:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-Сначала определи, какой плохой оптимум возможен при этом reward.
-Только потом обучай policy.
-\end{Verbatim}
-\end{kevcodebox}
+Сначала определи, какой плохой оптимум возможен при этом reward. Только потом обучай policy.
 
 \section{Policy gradient: интуиция}
 
-В supervised learning у нас есть label \(y\) и loss \(-\\log p_\\theta(y\\mid x)\). В RL label может быть неизвестен, но есть reward \(R\) после выбранного действия \(a\).
+В supervised learning у нас есть label \(y\) и loss \(-\log p_\theta(y\mid x)\). В RL label может быть неизвестен, но есть reward \(R\) после выбранного действия \(a\).
 
 Policy gradient (очень упрощённо) двигает вероятность хороших действий вверх:
 
@@ -87,7 +82,9 @@ Policy gradient (очень упрощённо) двигает вероятно�
 \nabla_\theta J(\theta) = \mathbb{E}\left[ R \\; \nabla_\theta \log \pi_\theta(a \mid s) \right]
 \]
 \kevformulanote{Символы: \(\pi_\theta(a\mid s)\) --- policy, \(a\) --- выбранное действие, \(R\) --- reward/return. Чтение: если действие привело к большому reward, увеличить его вероятность; если к плохому --- уменьшить. Где в decision-моделях: действие \(a\) похоже на выбор option; но reward часто шумный и задержанный.}
-\end{kevformula} Это похоже на cross-entropy, но вместо фиксированного правильного класса используется reward. Из-за этого RL обычно шумнее и дороже supervised learning.
+\end{kevformula}
+
+Это похоже на cross-entropy, но вместо фиксированного правильного класса используется reward. Из-за этого RL обычно шумнее и дороже supervised learning.
 
 \section{Карта методов: PPO, GRPO, DPO, RLHF/RLAIF}
 
@@ -177,7 +174,7 @@ RL имеет смысл, когда:
 
 Kev в текущем виде --- supervised decision model: он учится предсказывать правильный вариант по размеченным данным с cross-entropy и дополнительными loss-термами. Это даёт простую, проверяемую тренировочную петлю.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Псевдокод}
 \begin{Verbatim}[commandchars=\\\{\}]
 Supervised Kev:
   (state, question, options, label) \PYGZhy{}\PYGZgt{} CE/NLL loss \PYGZhy{}\PYGZgt{} update

@@ -151,11 +151,11 @@ Kev-9B & H100 & 24.0 мс & 88.5 мс & 79.5 \\
 
 Стоимость на миллион запросов считается из этих же чисел:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-\PYGZdl{}/1M = цена\PYGZus{}GPU\PYGZus{}в\PYGZus{}час / (запросов\PYGZus{}в\PYGZus{}секунду * 3600) * 1\PYGZus{}000\PYGZus{}000
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Стоимость 1M запросов}
+\[
+\text{\$/1M} = \frac{\text{цена\_GPU\_в\_час}}{\text{запросов\_в\_секунду} \times 3600} \times 10^6
+\]
+\end{kevformula}
 
 Для Kev-4B на H100: \texttt{3.95\ /\ (100.8\ *\ 3600)\ *\ 1e6\ ≈\ 10.9}. Для Kev-0.8B на L4: \texttt{0.80\ /\ (62.8\ *\ 3600)\ *\ 1e6\ ≈\ 3.5}. Для Kev-27B на B200: \texttt{6.25\ /\ (44.2\ *\ 3600)\ *\ 1e6\ ≈\ 39.3}. Это арифметика по таблице, без простоев, сети и холодных стартов; реальный счёт выше.
 
@@ -271,7 +271,7 @@ LoRA дешевле full-weight на порядок и почти всегда �
 
 \section{Как выбрать: flowchart}
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 нужен открытый текст на выходе?
   да \PYGZhy{}\PYGZgt{} decoder (генерация), не эта книга

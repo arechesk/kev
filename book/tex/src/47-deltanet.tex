@@ -12,25 +12,29 @@
 \alpha_{ti} = \mathrm{softmax}_i\!\left(\frac{q_t k_i^T}{\sqrt{d}}\right)
 \]
 \kevformulanote{Символы: \(q_t\) --- запрос текущего токена, \(k_i,v_i\) --- ключ/значение токена \(i\), \(\alpha_{ti}\) --- вес внимания. Чтение: токен \(t\) смотрит на прошлые токены и берёт взвешенную сумму значений. Свойство: можно точно запретить/разрешить связи маской (например block-causal mask). Цена: память и/или вычисления растут с длиной контекста.}
-\end{kevformula} Для decision-модели это удобно: можно собрать packed запись и маской сказать «q2 не видит q1».
+\end{kevformula}
+
+Для decision-модели это удобно: можно собрать packed запись и маской сказать «q2 не видит q1».
 
 \section{RNN: состояние вместо истории}
 
 Классическая RNN хранит не все прошлые токены, а сжатое состояние \(h_t\):
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-h\PYGZus{}0 = 0
-h\PYGZus{}t = f(h\PYGZus{}\PYGZob{}t\PYGZhy{}1\PYGZcb{}, x\PYGZus{}t)
-y\PYGZus{}t = g(h\PYGZus{}t)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Рекуррентное состояние}
+\[
+\begin{aligned}
+h_0 &= 0 \\
+h_t &= f(h_{t-1}, x_t) \\
+y_t &= g(h_t)
+\end{aligned}
+\]
+\end{kevformula}
 
 Плюс: на каждый новый токен нужна фиксированная по размеру память состояния. Минус: всё прошлое сжато в один вектор/матрицу состояния, модель может забывать детали.
 
 LSTM/GRU улучшают это gates (воротами), но принцип тот же: есть переносимое состояние, которое обновляется по шагам.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 RNN/LSTM/GRU:            Attention:
 x1 \PYGZhy{}\PYGZgt{} h1                 x1 x2 x3 x4
@@ -54,12 +58,14 @@ Linear attention переписывает attention так, чтобы не хр
 
 Упрощённая форма (без деталей нормализации/ядер):
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-S\PYGZus{}t = S\PYGZus{}\PYGZob{}t\PYGZhy{}1\PYGZcb{} + phi(k\PYGZus{}t) v\PYGZus{}t\PYGZca{}T
-out\PYGZus{}t = S\PYGZus{}t * phi(q\PYGZus{}t)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{DeltaNet update}
+\[
+\begin{aligned}
+S_t &= S_{t-1} + \phi(k_t)\,v_t^{\top} \\
+\mathrm{out}_t &= S_t\,\phi(q_t)
+\end{aligned}
+\]
+\end{kevformula}
 
 Здесь \(S_t\) --- матрица состояния. Это даёт O(1) память на токен по длине контекста (состояние фиксированного размера), но точность доступа к произвольному старому факту может быть хуже, чем у полного attention.
 
@@ -69,11 +75,7 @@ DeltaNet (и его gated-варианты) можно понимать как R
 
 Интуиция delta rule:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-состояние \PYGZlt{}\PYGZhy{} состояние + поправка на ошибку прогноза по текущему key/value
-\end{Verbatim}
-\end{kevcodebox}
+состояние \textless- состояние + поправка на ошибку прогноза по текущему key/value
 
 То есть слой не просто добавляет новую информацию, а пытается переписать часть состояния более аккуратно. Gated DeltaNet добавляет gates (сколько забыть/обновить), что делает обновление управляемым.
 
@@ -105,7 +107,7 @@ Gated DeltaNet / linear attention & Обновляет внутреннее со
 
 Packed запись Kev содержит несколько вопросов:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 [state] [q1 ...] [q2 ...]
 \end{Verbatim}
@@ -115,7 +117,7 @@ Packed запись Kev содержит несколько вопросов:
 
 Поэтому packed mask «честная» только там, где чтение контекста реально контролируется attention mask. Для hybrid Qwen3.5 Kev выбирает row form:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 row 1: [state] [q1]
 row 2: [state] [q2]

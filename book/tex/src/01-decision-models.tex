@@ -132,7 +132,7 @@ Jev от TypeSafe --- коммерческий представитель это
 
 Decision model устроена иначе. State, инструкция и все варианты ответа подаются в одном проходе. Для каждого варианта берётся скрытое состояние на границе варианта (в Kev --- на токене \texttt{\textless{}/opt\textgreater{}}), а для вопроса --- состояние на токене \texttt{\textless{}decide\textgreater{}}. Небольшая голова считает скалярное произведение этих состояний и получает логиты. Softmax превращает логиты в вероятности. Никакого цикла нет.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 state ──► encoder ──┬──► question 1 ──► option states ──► pointer head ──► softmax ──► p(option)
                     ├──► question 2 ──► option states ──► pointer head ──► softmax ──► p(option)

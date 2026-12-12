@@ -6,7 +6,7 @@
 
 Encoder-only модель читает вход целиком и строит представления токенов/последовательности. В отличие от decoder-only LLM, она обычно не генерирует текст по одному токену, а использует bidirectional attention.
 
-```text
+```diagram
 Decoder-only (GPT/Qwen):          Encoder-only (BERT/ModernBERT):
 x1 x2 x3 -> predicts next token   x1 x2 x3 <-> x1 x2 x3
 causal mask                       bidirectional attention
@@ -48,16 +48,14 @@ generation                        representations / classification / embeddings
 
 Мини-чеклист:
 
-```text
-LICENSE
-config.json
-tokenizer.json / vocab
-model weights
-training code / recipe
-data composition / filters / dedup
-checkpoints / logs
-eval scripts
-```
+- `LICENSE`;
+- `config.json`;
+- `tokenizer.json` / vocab;
+- веса модели;
+- код обучения / recipe;
+- состав данных, фильтры, dedup;
+- checkpoints и логи;
+- eval scripts.
 
 В `config.json` encoder обычно важны:
 

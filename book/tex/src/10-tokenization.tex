@@ -72,7 +72,7 @@ id
 
 \texttt{encode} собирает запись так:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 \PYGZlt{}state\PYGZgt{} state\PYGZhy{}токены
   \PYGZlt{}q\PYGZgt{} инструкция  \PYGZlt{}opt\PYGZgt{} вариант 1 \PYGZlt{}/opt\PYGZgt{}  \PYGZlt{}opt\PYGZgt{} вариант 2 \PYGZlt{}/opt\PYGZgt{}  ...  \PYGZlt{}decide\PYGZgt{}
@@ -136,7 +136,7 @@ Packed-форма передаёт в backbone одну последовател
 
 В обычном decoder-LM токен \texttt{i} видит все токены \texttt{j\ \textless{}=\ i}:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 LM causal:
       j0 j1 j2 j3 j4
@@ -251,7 +251,7 @@ Q2 decide & да & нет & нет & нет & да & да & да \\
 
 Один и тот же state используется всеми вопросами. Это можно представить как prefix, от которого расходятся независимые ветки:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
                     ┌─ [q1 instr][opt][opt][decide]
 [state prefix] ─────┤
@@ -400,7 +400,7 @@ Serving & 8 192 & 8 192 & 16 384 & \texttt{SERVE\_MAX\_STATE}, \texttt{SERVE\_MA
 
 \texttt{encode} возвращает \texttt{pos} --- не сквозной счётчик по всей записи. State занимает позиции \texttt{0..S-1}, где \texttt{S\ =\ 1\ +\ len(state\_tokens)} (единица --- открывающий \texttt{\textless{}state\textgreater{}}). Каждая ветка начинает нумерацию заново с \texttt{p0\ =\ S}:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 state:   pos 0 1 2 ... S\PYGZhy{}1
 ветка 1: pos S S+1 S+2 ... S+L1\PYGZhy{}1
@@ -450,13 +450,13 @@ state:   pos 0 1 2 ... S\PYGZhy{}1
 
 Строка \texttt{"Customer\ is\ angry"} и JSON \texttt{\{"customer":\ \{"mood":\ "angry"\}\}} --- это разное число токенов и разный текст для модели. \texttt{api.render} превращает структуру в плоский текст с метками:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{YAML}
 \begin{Verbatim}[commandchars=\\\{\}]
-order\PYGZus{}id: 4821
-amount: 129.99
-items:
-  \PYGZhy{} sku: A\PYGZhy{}12
-    qty: 2
+\PYG{n+nt}{order\PYGZus{}id}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{4821}
+\PYG{n+nt}{amount}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{129.99}
+\PYG{n+nt}{items}\PYG{p}{:}
+\PYG{+w}{  }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{n+nt}{sku}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{A\PYGZhy{}12}
+\PYG{+w}{    }\PYG{n+nt}{qty}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{2}
 \end{Verbatim}
 \end{kevcodebox}
 

@@ -33,10 +33,12 @@ Serving decision-модели упирается не в FLOPs, а в памят
 
 Грубая оценка VRAM начинается с весов:
 
-```text
-weights_bf16 ~= params * 2 bytes
-weights_fp32 ~= params * 4 bytes
-```
+:::formula Память под веса
+\begin{aligned}
+\mathrm{weights}_{\mathrm{bf16}} &\approx \mathrm{params} \times 2\ \text{байта} \\
+\mathrm{weights}_{\mathrm{fp32}} &\approx \mathrm{params} \times 4\ \text{байта}
+\end{aligned}
+:::
 
 К весам добавляются активации, KV-кэш и framework overhead. Для обучения добавляются градиенты и optimizer states. Пример: 135M параметров в bf16 — это около 0.27 ГБ только на веса, плюс запас на буферы.
 
@@ -100,9 +102,9 @@ CPU-путь нужен для трёх вещей: проверки корре�
 
 Если нужна цена одного запроса, разделите стоимость контейнера на пропускную способность из G.3. Для saturation-режима при 64 клиентах: 4B на H100 — около $10.9 за миллион запросов; 0.8B на L4 — около $3.5; 9B на H100 — около $13.8; 27B на H100 — около $38. Формула та же, что для любого сервиса:
 
-```text
-$/1M = (цена_GPU_в_час / (запросов_в_сек * 3600)) * 1_000_000
-```
+:::formula Стоимость 1M запросов
+\text{\$/1M} = \left(\frac{\text{цена\_GPU\_в\_час}}{\text{запросов\_в\_сек} \times 3600}\right) \times 10^6
+:::
 
 Это нижняя граница. На практике добавьте простой, сеть, retries, cold start и неравномерность нагрузки, поэтому считайте результат ориентиром, а не тарифом.
 
@@ -172,7 +174,7 @@ nvidia-smi
 
 В отчёт о замере включайте поля, без которых «быстро» и «дёшево» ничего не значат:
 
-```text
+```csv
 model, revision, gpu, dtype, batch, seq_len, questions_per_request,
 latency_p50_ms, latency_p95_ms, throughput_rps, peak_vram_gb, cost_per_1m
 ```

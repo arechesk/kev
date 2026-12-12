@@ -41,7 +41,7 @@ Laya полезна как case study именно здесь. Это encoder-st
 
 \textbf{Mode B --- pairs.} Каждый вариант оценивается отдельной парой:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 [CLS] state + question [SEP] option\PYGZus{}k [SEP]
 \end{Verbatim}
@@ -442,7 +442,7 @@ Cross-encoder pairs
 
 Mode B проще всего понять по форме входа. Для одного тикета и трёх вариантов получается три строки:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 row 0: [CLS] state question [SEP] billing: Payments and refunds [SEP]
 row 1: [CLS] state question [SEP] shipping: Delivery problems [SEP]
@@ -469,7 +469,7 @@ row 2: [CLS] state question [SEP] access: Login and account access [SEP]
 
 Обратите внимание на форму \texttt{{[}B*K,\ L{]}}. Мы не делаем магический «вектор вариантов» внутри одной строки; мы просто складываем все пары в батч. Для батча из \texttt{B=2} примеров по \texttt{K=3} варианта:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 input\PYGZus{}ids      : [6, L]
 attention\PYGZus{}mask : [6, L]
@@ -481,7 +481,7 @@ labels         : [2]
 
 Дальше encoder возвращает \texttt{{[}6,\ L,\ H{]}}. Для скоринга можно взять \texttt{{[}CLS{]}} или pool по токенам option/state. Скрипт показывает простой pooled representation и линейный scorer:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 hidden   : [B*K, L, H]
 pooled   : [B*K, H]
@@ -503,7 +503,7 @@ Mode A пытается получить преимущество decoder-style 
 
 Скрипт строит такую раскладку:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 [CLS] state question [SEP] [OPT] billing ... [SEP] [OPT] shipping ... [SEP] ... [DECIDE]
 \end{Verbatim}
@@ -511,7 +511,7 @@ Mode A пытается получить преимущество decoder-style 
 
 И параллельно массив \texttt{block\_ids}:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 tokens:    [CLS] state question [SEP] [OPT] billing ... [SEP] [OPT] shipping ... [SEP] [DECIDE]
 block\PYGZus{}ids:   0     0      0      0     1      1    ...   1     2      2     ...   2      0
@@ -530,7 +530,7 @@ Block mask разрешает внимание только по правилу:
 
 В матричном виде для prefix и двух вариантов:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
              keys →
            P  P  O1 O1 O2 O2 D
@@ -552,7 +552,7 @@ Block mask разрешает внимание только по правилу:
 
 После коллации packed batch даёт:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 input\PYGZus{}ids      : [B, L]
 attention\PYGZus{}mask : [B, L]
@@ -567,7 +567,7 @@ labels         : [B]
 
 Вариант 1: взять hidden state на конце span.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 hidden        : [B, L, H]
 opt\PYGZus{}end       : [B, K]
@@ -577,10 +577,10 @@ option\PYGZus{}states : [B, K, H]
 
 Вариант 2: mean-pool по span.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Python}
 \begin{Verbatim}[commandchars=\\\{\}]
-for each option span [s, e]:
-    option\PYGZus{}state = mean(hidden[:, s:e+1, :])
+\PYG{k}{for} \PYG{n}{each} \PYG{n}{option} \PYG{n}{span} \PYG{p}{[}\PYG{n}{s}\PYG{p}{,} \PYG{n}{e}\PYG{p}{]}\PYG{p}{:}
+    \PYG{n}{option\PYGZus{}state} \PYG{o}{=} \PYG{n}{mean}\PYG{p}{(}\PYG{n}{hidden}\PYG{p}{[}\PYG{p}{:}\PYG{p}{,} \PYG{n}{s}\PYG{p}{:}\PYG{n}{e}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{p}{:}\PYG{p}{]}\PYG{p}{)}
 \end{Verbatim}
 \end{kevcodebox}
 
@@ -588,7 +588,7 @@ for each option span [s, e]:
 
 Дальше pointer head работает так же, как у decoder-а:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 decide\PYGZus{}state  : [B, H]
 option\PYGZus{}states : [B, K, H]
@@ -624,7 +624,7 @@ Encoder особенно чувствителен к форме state. Хоро�
 
 Плохой вариант:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 state = весь email thread + подписи + история переписки + юридический футер
 \end{Verbatim}
@@ -632,15 +632,15 @@ state = весь email thread + подписи + история переписк
 
 Лучше:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{JSON}
 \begin{Verbatim}[commandchars=\\\{\}]
-state = \PYGZob{}
-  \PYGZdq{}channel\PYGZdq{}: \PYGZdq{}email\PYGZdq{},
-  \PYGZdq{}customer\PYGZus{}tier\PYGZdq{}: \PYGZdq{}pro\PYGZdq{},
-  \PYGZdq{}subject\PYGZdq{}: \PYGZdq{}Charged twice\PYGZdq{},
-  \PYGZdq{}body\PYGZdq{}: \PYGZdq{}I see two charges for order \PYGZsh{}4411. Please refund one.\PYGZdq{},
-  \PYGZdq{}days\PYGZus{}since\PYGZus{}order\PYGZdq{}: 2
-\PYGZcb{}
+\PYG{err}{s}\PYG{k+kc}{tate}\PYG{+w}{ }\PYG{err}{=}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{n+nt}{\PYGZdq{}channel\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{l+s+s2}{\PYGZdq{}email\PYGZdq{}}\PYG{p}{,}
+\PYG{+w}{  }\PYG{n+nt}{\PYGZdq{}customer\PYGZus{}tier\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{l+s+s2}{\PYGZdq{}pro\PYGZdq{}}\PYG{p}{,}
+\PYG{+w}{  }\PYG{n+nt}{\PYGZdq{}subject\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{l+s+s2}{\PYGZdq{}Charged twice\PYGZdq{}}\PYG{p}{,}
+\PYG{+w}{  }\PYG{n+nt}{\PYGZdq{}body\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{l+s+s2}{\PYGZdq{}I see two charges for order \PYGZsh{}4411. Please refund one.\PYGZdq{}}\PYG{p}{,}
+\PYG{+w}{  }\PYG{n+nt}{\PYGZdq{}days\PYGZus{}since\PYGZus{}order\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m+mi}{2}
+\PYG{p}{\PYGZcb{}}
 \end{Verbatim}
 \end{kevcodebox}
 

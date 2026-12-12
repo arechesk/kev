@@ -133,10 +133,10 @@ MLX всегда сворачивает адаптер и игнорирует \
 
 \texttt{kev/fused\_qwen35.py} требует \texttt{flash-linear-attention==0.5.2} и \texttt{triton\textgreater{}=3.7.1}. Версия проверяется явно:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Вывод}
 \begin{Verbatim}[commandchars=\\\{\}]
-RuntimeError: kev\PYGZsq{}s fused kernels need flash\PYGZhy{}linear\PYGZhy{}attention==0.5.2, found 0.5.1;
-install that version or load with LoadOptions(fused=False) (KEV\PYGZus{}FUSED=0 for kev.serve)
+\PYG{g+go}{RuntimeError: kev\PYGZsq{}s fused kernels need flash\PYGZhy{}linear\PYGZhy{}attention==0.5.2, found 0.5.1;}
+\PYG{g+go}{install that version or load with LoadOptions(fused=False) (KEV\PYGZus{}FUSED=0 for kev.serve)}
 \end{Verbatim}
 \end{kevcodebox}
 

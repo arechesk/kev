@@ -61,7 +61,7 @@
 
 будет виден модели как текст
 
-```text
+```yaml
 ticket:
   channel: email
   body: I was charged twice. Please fix this ASAP.
@@ -375,7 +375,7 @@ customer_tier: pro
 
 Ключи в `answers` совпадают с ключами в `questions`. Для каждого типа форма фиксированная:
 
-```text
+```pseudocode
 noul   -> {type, noul}
 choice -> {type, choice, confidence, probabilities}
 score  -> {type, score, legend, probabilities, confidence}
@@ -395,17 +395,17 @@ score  -> {type, score, legend, probabilities, confidence}
 
 `confidence` — самая часто неправильно понятая часть ответа. Для `choice` она вычисляется так:
 
-```text
-confidence = (p_max - 1/K) / (1 - 1/K)
-```
+:::formula Confidence для choice
+\mathrm{confidence} = \frac{p_{\max} - 1/K}{1 - 1/K}
+:::
 
 где `K` — число вариантов, `p_max` — максимальная вероятность. При одном варианте confidence равна 1.0. При равномерном распределении она равна 0.0.
 
 Для `score` формула другая:
 
-```text
-confidence = 1 - E|level - mode| / (L - 1)
-```
+:::formula Confidence для score
+\mathrm{confidence} = 1 - \frac{\mathbb{E}\,|\mathrm{level} - \mathrm{mode}|}{L - 1}
+:::
 
 где `mode` — наиболее вероятный уровень, `L` — число уровней. Это аппроксимация «расстояния от модального уровня», а не каноническая вероятность правильности.
 

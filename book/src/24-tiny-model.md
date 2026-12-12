@@ -10,7 +10,7 @@
 
 Три решения, три варианта, один текстовый вход:
 
-```text
+```yaml
 state: "the package with my order arrived two weeks late"
 options: shipping | billing | access
 answer: shipping
@@ -64,7 +64,7 @@ def example(rng):
 
 Kev не кодирует state и каждый вариант отдельными запросами. Он собирает одну последовательность: state, затем варианты, каждый со своим маркером границы. Для нашей игрушки маркер один — `<opt>`.
 
-```text
+```diagram
 [ the package ... late ] [ payments invoices ... billing <opt> ] [ delivery ... shipping <opt> ] [ login ... access <opt> ]
          сегмент 0                        сегмент 1                          сегмент 2                       сегмент 3
 ```
@@ -93,7 +93,7 @@ def encode(state, options):
 
 Нужна блочно-каузальная маска: токен видит все предыдущие токены своего сегмента и все токены сегмента 0 (state), но не видит другие сегменты. Для записи выше матрица выглядит так (`■` — можно смотреть, `·` — нельзя):
 
-```text
+```diagram
         state   opt1   opt2   opt3
 state    ■■■    ···    ···    ···
 opt1     ■■■    ■··    ···    ···
@@ -237,7 +237,7 @@ best_T = min(grid.tolist(),
 
 Прогон на контейнере с двумя vCPU (10 декабря 2026, `python3 tiny_decision.py`) даёт:
 
-```text
+```console
 epoch  1  loss 1.133
 epoch  7  loss 0.976
 epoch 12  loss 0.621

@@ -18,7 +18,7 @@ Decision-модель удобна тем, что всегда возвраща�
 
 Паттерн, который работает: decision-модель принимает решение, генеративная модель пишет текст по этому решению.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 ticket ──\PYGZgt{} decision model ──\PYGZgt{} \PYGZob{}team: billing, angry: true, priority: high\PYGZcb{}
                                    │
@@ -78,7 +78,7 @@ Kev не ходит в интернет и не читает базу. Всё, �
 
 Если ответ зависит от свежих или внешних данных, нужен retrieval:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 query ──\PYGZgt{} search ──\PYGZgt{} top\PYGZhy{}k документов ──\PYGZgt{} state + вопрос ──\PYGZgt{} decision model
 \end{Verbatim}
@@ -206,11 +206,11 @@ Kev-27B & B200 & 6.25 & 44.2 & ≈ 39.3 \\
 
 Сравнение с генеративной моделью считайте по своим ценам за токены:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-LLM \PYGZdl{}/1M = 1M × (input\PYGZus{}tokens × price\PYGZus{}in + output\PYGZus{}tokens × price\PYGZus{}out)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Стоимость LLM}
+\[
+\text{LLM \$/1M} = 10^6 \times (\mathrm{input\_tokens} \times \mathrm{price\_in} + \mathrm{output\_tokens} \times \mathrm{price\_out})
+\]
+\end{kevformula}
 
 У decision-модели нет output-токенов в смысле генерации: ответ --- это несколько чисел. Поэтому на коротком state и большом потоке она обычно дешевле. На редких запросах с длинным контекстом разница может исчезнуть: вы платите за префилл, как и любая модель.
 
@@ -222,7 +222,7 @@ LLM \PYGZdl{}/1M = 1M × (input\PYGZus{}tokens × price\PYGZus{}in + output\PYGZ
 
 Читайте сверху вниз, останавливайтесь на первом «да».
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 1. Ответ — свободный текст, код или объяснение?
    да  \PYGZhy{}\PYGZgt{} генеративная модель (+ decision model для меток)

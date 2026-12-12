@@ -6,12 +6,14 @@ Kev обучает не генерации, а распределение по �
 
 Функция потерь в \texttt{kev.train.batch\_loss} складывается из трёх частей:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-loss = CE(ответы) + anchor\PYGZus{}w * KL(ответы ‖ замороженная база)
-                 + perm\PYGZus{}kl  * KL(ответы при порядке A ‖ ответы при порядке B)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Полный training loss}
+\[
+\begin{aligned}
+\mathcal{L} &= \mathrm{CE}(\text{ответы}) + \lambda_{\mathrm{anchor}}\,\mathrm{KL}(\text{ответы} \,\|\, \text{замороженная база}) \\
+&\quad + \lambda_{\mathrm{perm}}\,\mathrm{KL}(\text{ответы при порядке A} \,\|\, \text{ответы при порядке B})
+\end{aligned}
+\]
+\end{kevformula}
 
 CE считается по каждому вопросу и усредняется по вопросам записи, затем взвешивается долей записи (\texttt{share}). Anchor и permutation добавляются только к тем записям, для которых они построены.
 
@@ -37,41 +39,41 @@ Focal & \texttt{-\/-focal\_gamma} & трудные примеры & 0 \\
 
 Для Choice и Noul базовый лосс --- обычная cross-entropy:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-CE = \PYGZhy{}log p\PYGZus{}y
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Cross-entropy}
+\[
+\mathrm{CE} = -\log p_y
+\]
+\end{kevformula}
 
 Она штрафует за низкую вероятность правильного варианта и ничего не говорит о распределении остальных. Из этого следуют три модификации.
 
 \textbf{Label smoothing} заменяет жёсткую метку на смесь с равномерным распределением:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-target = (1 \PYGZhy{} eps) * one\PYGZus{}hot(y) + eps / K
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Label smoothing}
+\[
+\mathrm{target} = (1 - \varepsilon)\,\mathrm{one\_hot}(y) + \frac{\varepsilon}{K}
+\]
+\end{kevformula}
 
 Это снижает переуверенность и иногда улучшает калибровку. Цена --- модель перестаёт быть уверенной там, где могла бы. Kev поддерживает \texttt{-\/-label\_smoothing}, но в релизном рецепте значение 0.
 
 \textbf{Brier} добавляет сумму квадратов ошибок по вероятностям:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-Brier = sum\PYGZus{}i (p\PYGZus{}i \PYGZhy{} y\PYGZus{}i)\PYGZca{}2
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Brier score}
+\[
+\mathrm{Brier} = \sum_i (p_i - y_i)^2
+\]
+\end{kevformula}
 
 Он штрафует всю вектору вероятностей, а не только правильный класс, и лучше согласуется с калибровкой. \texttt{-\/-brier\_w} задаёт вес добавки к CE.
 
 \textbf{Focal} умножает CE на \texttt{(1\ -\ p\_y)\^{}gamma}:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-focal = \PYGZhy{}(1 \PYGZhy{} p\PYGZus{}y)\PYGZca{}gamma * log p\PYGZus{}y
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Focal loss}
+\[
+\mathrm{focal} = -(1 - p_y)^{\gamma} \log p_y
+\]
+\end{kevformula}
 
 При \texttt{gamma\ \textgreater{}\ 0} лёгкие примеры дают меньший вклад, и модель больше учится на трудных. Помогает при дисбалансе, но может усилить шум в метках. \texttt{-\/-focal\_gamma\ 0} --- обычная CE.
 
@@ -85,11 +87,11 @@ Score --- упорядоченная шкала. Обычная CE знает т
 
 RPS (ranked probability score) сравнивает накопленные распределения:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-RPS = 1/(L\PYGZhy{}1) * sum\PYGZus{}\PYGZob{}k=1\PYGZcb{}\PYGZca{}\PYGZob{}L\PYGZhy{}1\PYGZcb{} (CDF\PYGZus{}pred(k) \PYGZhy{} CDF\PYGZus{}true(k))\PYGZca{}2
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{RPS}
+\[
+\mathrm{RPS} = \frac{1}{L-1}\sum_{k=1}^{L-1}\bigl(\mathrm{CDF}_{\mathrm{pred}}(k) - \mathrm{CDF}_{\mathrm{true}}(k)\bigr)^2
+\]
+\end{kevformula}
 
 где \texttt{L} --- число уровней, \texttt{CDF} --- накопленная вероятность. Ошибка «today вместо this week» даёт меньший RPS, чем «today вместо can wait».
 
@@ -99,11 +101,11 @@ RPS = 1/(L\PYGZhy{}1) * sum\PYGZus{}\PYGZob{}k=1\PYGZcb{}\PYGZca{}\PYGZob{}L\PYG
 
 Идея: ответ не должен зависеть от порядка вариантов. Для части записей (\texttt{-\/-perm\_frac}, по умолчанию 0.3) делается второй forward с перемешанными вариантами, и распределения сравниваются симметричной KL:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-KL = 0.5 * (KL(p ‖ q) + KL(q ‖ p))
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Симметричная KL}
+\[
+\mathrm{KL} = \frac{1}{2}\bigl(\mathrm{KL}(p \,\|\, q) + \mathrm{KL}(q \,\|\, p)\bigr)
+\]
+\end{kevformula}
 
 \texttt{-\/-perm\_kl} задаёт вес этого терма. Он не заменяет перестановку в данных, а дополняет её: данные учат инвариантности, KL штрафует за её нарушение на тех же записях.
 
@@ -113,11 +115,11 @@ KL = 0.5 * (KL(p ‖ q) + KL(q ‖ p))
 
 Anchor --- это ответы замороженной базы на те же записи. KL к ним мягко удерживает модель от ухода:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-KL(p\PYGZus{}new ‖ p\PYGZus{}base)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Anchor KL}
+\[
+\mathrm{KL}(p_{\mathrm{new}} \,\|\, p_{\mathrm{base}})
+\]
+\end{kevformula}
 
 Флаг \texttt{-\/-anchor\_w} задаёт вес, \texttt{-\/-anchor} включает построение якорей через \texttt{kev.anchors}. Это дешевле, чем replay, потому что не требует держать публичные данные, но и защищает слабее: якорь фиксирует ответы базы, а не её поведение на новых текстах.
 
@@ -167,11 +169,11 @@ Kev использует AdamW с weight decay 0.01 на LoRA и голову. �
 
 \texttt{kev.train} использует \texttt{OneCycleLR} с \texttt{pct\_start=0.1}: первые 10\% шагов --- разгон, затем спад. Это одновременно warmup и decay, без отдельных фаз.
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-lr(t) = OneCycle(max\PYGZus{}lr=\PYGZhy{}\PYGZhy{}lr, total\PYGZus{}steps=steps, pct\PYGZus{}start=0.1)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{OneCycle learning rate}
+\[
+\mathrm{lr}(t) = \mathrm{OneCycle}(\mathrm{max\_lr} = \text{\texttt{--lr}},\; \mathrm{total\_steps} = \mathrm{steps},\; \mathrm{pct\_start} = 0.1)
+\]
+\end{kevformula}
 
 Warmup важен для стабильности: на первых шагах Adam ещё не накопил моменты, и большой lr может дать выброс. Спад важен для сходимости: к концу обучения шаги уменьшаются, и модель не прыгает вокруг минимума.
 
@@ -291,7 +293,7 @@ Focal & трудные примеры & не вошла в рецепт \\
 
 \section{Псевдокод шага}
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Псевдокод}
 \begin{Verbatim}[commandchars=\\\{\}]
 for each epoch:
     for each micro\PYGZhy{}batch:
@@ -391,7 +393,7 @@ Kev использует CE как основу, потому что ему ну
 
 Соберём картину одного optimizer step, чтобы термы перестали быть абстракцией.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Псевдокод}
 \begin{Verbatim}[commandchars=\\\{\}]
 batch: 4 записи, в каждой 2 вопроса, у 30\PYGZpc{} записей есть перемешанная копия
 forward: logits[b][q] \PYGZhy{}\PYGZgt{} (K\PYGZus{}q,) вероятности по вариантам

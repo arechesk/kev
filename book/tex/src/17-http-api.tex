@@ -90,13 +90,13 @@ Request id полезен для логов: сервер его не испол
 
 Модель увидит:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{YAML}
 \begin{Verbatim}[commandchars=\\\{\}]
-ticket: I was charged twice.
-customer:
-  plan: pro
-  since: 2024\PYGZhy{}03\PYGZhy{}01
-amount: 129.99
+\PYG{n+nt}{ticket}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{I}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{was}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{charged}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{twice.}
+\PYG{n+nt}{customer}\PYG{p}{:}
+\PYG{+w}{  }\PYG{n+nt}{plan}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{pro}
+\PYG{+w}{  }\PYG{n+nt}{since}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{2024\PYGZhy{}03\PYGZhy{}01}
+\PYG{n+nt}{amount}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{129.99}
 \end{Verbatim}
 \end{kevcodebox}
 
@@ -148,11 +148,11 @@ amount: 129.99
 
 \texttt{criteria} --- словарь от 1 до 255 вариантов (\texttt{MAX\_OPTIONS}). Ключ --- имя варианта, значение --- описание или \texttt{null}. В текст модели попадает \texttt{name:\ description}; если описание пустое, только \texttt{name}. \texttt{choice} --- ключ с максимальной вероятностью. \texttt{confidence} --- не максимум вероятности, а нормированное расстояние от равномерного распределения:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-confidence = (max(p) \PYGZhy{} 1/K) / (1 \PYGZhy{} 1/K)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Confidence}
+\[
+\mathrm{confidence} = \frac{\max(p) - 1/K}{1 - 1/K}
+\]
+\end{kevformula}
 
 Для трёх вариантов при \texttt{max(p)\ =\ 0.79} это \texttt{(0.79\ -\ 0.333)\ /\ 0.667\ ≈\ 0.686}, а не 0.79. Такая формула позволяет сравнивать уверенность при разном числе вариантов: случайное угадывание даёт 0, полная уверенность --- 1.
 

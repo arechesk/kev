@@ -8,7 +8,7 @@
 
 Меняется только «голова» задачи. Вместо распределения по словарю на каждом шаге нам нужны логиты по вариантам, которые пришли в запросе. Поэтому архитектура превращается в конвейер:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 record (state + question + options)
         │
@@ -761,7 +761,7 @@ decoder hidden states [B, L, H]
 
 Функция \texttt{build\_packed\_record()} собирает одну причинную последовательность. Концептуальная раскладка такая:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 [BOS]
 STATE:
@@ -829,7 +829,7 @@ decide & \texttt{\textless{}decide\textgreater{}} & 1 \\
 
 Тогда один пример даёт:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 input\PYGZus{}ids      : [42]
 attention\PYGZus{}mask : [42]      \PYGZsh{} 1 для реальных токенов
@@ -841,7 +841,7 @@ label          : [] scalar \PYGZsh{} 0 или 1
 
 После коллации батча из \texttt{B=4} примеров с максимальной длиной \texttt{L=64} и максимум \texttt{K=3} вариантов:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 input\PYGZus{}ids      : [4, 64]
 attention\PYGZus{}mask : [4, 64]
@@ -860,17 +860,17 @@ labels         : [4]
 
 Поэтому в скрипте рядом с causal mask строится block mask. Правило простое:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-allow(i, j) = causal(i, j) AND (block\PYGZus{}j == prefix OR block\PYGZus{}j == block\PYGZus{}i)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Маска блоков}
+\[
+\mathrm{allow}(i, j) = \mathrm{causal}(i, j) \land \bigl(\mathrm{block}_j = \mathrm{prefix} \lor \mathrm{block}_j = \mathrm{block}_i\bigr)
+\]
+\end{kevformula}
 
 Prefix имеет \texttt{block\_id\ =\ 0}. Каждый option span получает свой block id. \texttt{\textless{}decide\textgreater{}} получает отдельный block id вопроса и может видеть prefix и option spans этого же вопроса.
 
 Для packed-входа из двух вопросов это выглядит так:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
              keys →
            S  S  Q1 Q1 Q1 Q2 Q2 Q2
@@ -919,7 +919,7 @@ Prefix имеет \texttt{block\_id\ =\ 0}. Каждый option span получ�
 
 Размерности здесь стоит проговорить явно:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 h\PYGZus{}decide : [H]        или [B, H]
 h\PYGZus{}opts   : [K, H]     или [B, K, H]

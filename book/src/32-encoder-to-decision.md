@@ -28,7 +28,7 @@ Laya полезна как case study именно здесь. Это encoder-st
 
 **Mode B — pairs.** Каждый вариант оценивается отдельной парой:
 
-```text
+```diagram
 [CLS] state + question [SEP] option_k [SEP]
 ```
 
@@ -55,7 +55,7 @@ Laya полезна как case study именно здесь. Это encoder-st
 
 Mode B проще всего понять по форме входа. Для одного тикета и трёх вариантов получается три строки:
 
-```text
+```diagram
 row 0: [CLS] state question [SEP] billing: Payments and refunds [SEP]
 row 1: [CLS] state question [SEP] shipping: Delivery problems [SEP]
 row 2: [CLS] state question [SEP] access: Login and account access [SEP]
@@ -78,7 +78,7 @@ class PairBatch:
 
 Обратите внимание на форму `[B*K, L]`. Мы не делаем магический «вектор вариантов» внутри одной строки; мы просто складываем все пары в батч. Для батча из `B=2` примеров по `K=3` варианта:
 
-```text
+```diagram
 input_ids      : [6, L]
 attention_mask : [6, L]
 example_index  : [0, 0, 0, 1, 1, 1]
@@ -88,7 +88,7 @@ labels         : [2]
 
 Дальше encoder возвращает `[6, L, H]`. Для скоринга можно взять `[CLS]` или pool по токенам option/state. Скрипт показывает простой pooled representation и линейный scorer:
 
-```text
+```diagram
 hidden   : [B*K, L, H]
 pooled   : [B*K, H]
 score    : [B*K, 1] / [B*K]
@@ -106,13 +106,13 @@ Mode A пытается получить преимущество decoder-style 
 
 Скрипт строит такую раскладку:
 
-```text
+```diagram
 [CLS] state question [SEP] [OPT] billing ... [SEP] [OPT] shipping ... [SEP] ... [DECIDE]
 ```
 
 И параллельно массив `block_ids`:
 
-```text
+```diagram
 tokens:    [CLS] state question [SEP] [OPT] billing ... [SEP] [OPT] shipping ... [SEP] [DECIDE]
 block_ids:   0     0      0      0     1      1    ...   1     2      2     ...   2      0
 ```
@@ -127,7 +127,7 @@ allow(i, j) = same_block or prefix_i or prefix_j
 
 В матричном виде для prefix и двух вариантов:
 
-```text
+```diagram
              keys →
            P  P  O1 O1 O2 O2 D
          P 1  1  1  1  1  1  1
@@ -147,7 +147,7 @@ allow(i, j) = same_block or prefix_i or prefix_j
 
 После коллации packed batch даёт:
 
-```text
+```diagram
 input_ids      : [B, L]
 attention_mask : [B, L]
 block_mask     : [B, 1, L, L]    # или [B, L, L] перед broadcast
@@ -160,7 +160,7 @@ labels         : [B]
 
 Вариант 1: взять hidden state на конце span.
 
-```text
+```diagram
 hidden        : [B, L, H]
 opt_end       : [B, K]
 option_states : [B, K, H]
@@ -168,7 +168,7 @@ option_states : [B, K, H]
 
 Вариант 2: mean-pool по span.
 
-```text
+```python
 for each option span [s, e]:
     option_state = mean(hidden[:, s:e+1, :])
 ```
@@ -177,7 +177,7 @@ for each option span [s, e]:
 
 Дальше pointer head работает так же, как у decoder-а:
 
-```text
+```diagram
 decide_state  : [B, H]
 option_states : [B, K, H]
 q             : [B, Dp]
@@ -209,13 +209,13 @@ Encoder особенно чувствителен к форме state. Хоро�
 
 Плохой вариант:
 
-```text
+```diagram
 state = весь email thread + подписи + история переписки + юридический футер
 ```
 
 Лучше:
 
-```text
+```json
 state = {
   "channel": "email",
   "customer_tier": "pro",

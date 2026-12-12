@@ -8,7 +8,7 @@
 
 Базовая петля RL:
 
-```text
+```diagram
 state_t  --(policy / agent)-->  action_t
    ^                               |
    |                               v
@@ -48,10 +48,8 @@ Reward должен измерять то, что вы действительн�
 
 Практическое правило:
 
-```text
 Сначала определи, какой плохой оптимум возможен при этом reward.
 Только потом обучай policy.
-```
 
 ## 45.3 Policy gradient: интуиция
 
@@ -111,7 +109,7 @@ RL имеет смысл, когда:
 
 Kev в текущем виде — supervised decision model: он учится предсказывать правильный вариант по размеченным данным с cross-entropy и дополнительными loss-термами. Это даёт простую, проверяемую тренировочную петлю.
 
-```text
+```pseudocode
 Supervised Kev:
   (state, question, options, label) -> CE/NLL loss -> update
 

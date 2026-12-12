@@ -150,14 +150,14 @@ curl\PYG{+w}{ }\PYGZhy{}s\PYG{+w}{ }http://127.0.0.1:11434/v1/systemone\PYG{+w}{
 
 Если у вас есть свой GGUF (например, обычная генеративная модель или собственный экспорт), его можно упаковать в тег Ollama. Modelfile --- это текстовый рецепт, а не сама модель.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Dockerfile}
 \begin{Verbatim}[commandchars=\\\{\}]
-FROM ./my\PYGZhy{}decision\PYGZhy{}model.gguf
-TEMPLATE \PYGZob{}\PYGZob{} .Prompt \PYGZcb{}\PYGZcb{}
-PARAMETER num\PYGZus{}ctx 4096
-\PYGZsh{} необязательно:
-\PYGZsh{} PARAMETER temperature 1
-\PYGZsh{} LICENSE \PYGZdq{}\PYGZdq{}\PYGZdq{}...\PYGZdq{}\PYGZdq{}\PYGZdq{}
+\PYG{k}{FROM}\PYG{+w}{ }\PYG{l+s}{./my\PYGZhy{}decision\PYGZhy{}model.gguf}
+TEMPLATE\PYG{+w}{ }\PYG{o}{\PYGZob{}}\PYG{o}{\PYGZob{}}\PYG{+w}{ }.Prompt\PYG{+w}{ }\PYG{o}{\PYGZcb{}}\PYG{o}{\PYGZcb{}}
+PARAMETER\PYG{+w}{ }num\PYGZus{}ctx\PYG{+w}{ }\PYG{l+m}{4096}
+\PYG{c}{\PYGZsh{} необязательно:}
+\PYG{c}{\PYGZsh{} PARAMETER temperature 1}
+\PYG{c}{\PYGZsh{} LICENSE \PYGZdq{}\PYGZdq{}\PYGZdq{}...\PYGZdq{}\PYGZdq{}\PYGZdq{}}
 \end{Verbatim}
 \end{kevcodebox}
 

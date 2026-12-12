@@ -88,7 +88,7 @@ Decision model устроена иначе. State, инструкция и вс�
 `<decide>`. Небольшая голова считает скалярное произведение этих состояний и получает логиты. Softmax превращает
 логиты в вероятности. Никакого цикла нет.
 
-```text
+```diagram
 state ──► encoder ──┬──► question 1 ──► option states ──► pointer head ──► softmax ──► p(option)
                     ├──► question 2 ──► option states ──► pointer head ──► softmax ──► p(option)
                     └──► question 3 ──► option states ──► pointer head ──► softmax ──► p(option)

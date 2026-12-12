@@ -18,7 +18,7 @@ curl -s http://127.0.0.1:11434/api/tags | python -m json.tool
 
 Минимальный Modelfile для GGUF-модели выглядит так:
 
-```text
+```dockerfile
 FROM /path/to/model.gguf
 TEMPLATE {{ .Prompt }}
 PARAMETER num_ctx 8192

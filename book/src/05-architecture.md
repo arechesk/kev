@@ -8,7 +8,7 @@
 
 Конвейер Kev можно описать одной цепочкой:
 
-```text
+```diagram
 state + questions + options
         │
         ▼
@@ -41,13 +41,13 @@ backbone forward pass         (packed mask или row form)
 
 `encode()` в `kev/model.py` строит последовательность в два этапа. Сначала идёт state-префикс:
 
-```text
+```diagram
 <state>  ...токены state...
 ```
 
 Затем для каждого вопроса добавляется отдельная ветка:
 
-```text
+```diagram
 <q> инструкция <opt> вариант 1 </opt> <opt> вариант 2 </opt> ... <decide>
 ```
 
@@ -55,7 +55,7 @@ backbone forward pass         (packed mask или row form)
 
 Минимальный пример на уровне структуры:
 
-```text
+```diagram
 ids:  [S,  s1, s2, s3, Q,  i1, i2, O,  a1, C,  O,  b1, C,  D,  Q,  i1, i2, O,  x1, C,  O,  y1, C,  D]
 seg:  [0,  0,  0,  0,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  2,  2,  2,  2,  2,  2,  2,  2,  2,  2]
 pos:  [0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 4,  5,  6,  7,  8,  9,  10, 11, 12, 13]
@@ -80,7 +80,7 @@ opt:  [-1,-1,-1,-1, -1,-1,-1,  0,  0,  0,  1,  1,  1, -2, -1,-1,-1,  0,  0,  0, 
 
 Обычная causal (причинная) mask в decoder-LM решает одну задачу: предсказать следующий токен. Токен на позиции `t` может смотреть только на токены `0..t`, но не на будущее. Для последовательности из 6 токенов маска выглядит так:
 
-```text
+```diagram
             keys (на что смотрим)
             t0 t1 t2 t3 t4 t5
 query t0 [  1  0  0  0  0  0 ]
@@ -97,7 +97,7 @@ query t5 [  1  1  1  1  1  1 ]
 
 Представьте, что мы просто склеили в одну строку state и два вопроса:
 
-```text
+```diagram
 [state] [question 1 + options] [question 2 + options]
 ```
 
@@ -113,7 +113,7 @@ Decision-модели нужен не просто «не смотреть в б
 
 Kev строит packed последовательность: сначала state prefix, затем отдельная branch для каждого вопроса.
 
-```text
+```diagram
 [S state tokens] [Q1 instruction + options + decide] [Q2 instruction + options + decide]
 ```
 
@@ -126,7 +126,7 @@ Kev строит packed последовательность: сначала sta
 
 В виде схемы (1 — можно смотреть, 0 — нельзя):
 
-```text
+```diagram
             keys →
           S  S  S  Q1 Q1 Q1 Q1 Q2 Q2 Q2 Q2
         S 1  0  0  0  0  0  0  0  0  0  0
@@ -210,7 +210,7 @@ def rows_form(self, encs):
 
 Row form для двух вопросов выглядит так:
 
-```text
+```diagram
 row 1: [state] [question 1 branch]
 row 2: [state] [question 2 branch]
 ```
@@ -231,7 +231,7 @@ row 2: [state] [question 2 branch]
 
 В row form каждая question-ветка превращается в отдельную каузальную строку:
 
-```text
+```diagram
 row 1: [state tokens] + [question 1 branch]
 row 2: [state tokens] + [question 2 branch]
 row 3: [state tokens] + [question 3 branch]
@@ -250,7 +250,7 @@ row 3: [state tokens] + [question 3 branch]
 
 `PointerHead` в `kev/model.py` — это две линейные проекции:
 
-```text
+```python
 q = W_q * h_decide
 k_i = W_k * h_{option_i}
 z_i = (q · k_i) / sqrt(dp)
@@ -282,7 +282,7 @@ p = softmax(z / T)          # T применяется только в eval mode
 
 Тогда packed encoding даёт:
 
-```text
+```diagram
 ids: [39]
 seg: [39]          # значения 0,1,1,...,2,2,...
 pos: [39]          # 0..6 для state, затем 7..24 для Q1, затем 7..20 для Q2
@@ -293,7 +293,7 @@ opt_idx:    [[17, 23], [33, 37]]
 
 Если `B=1`, backbone на packed-форме получает:
 
-```text
+```diagram
 input_ids:      [1, 39]
 position_ids:   [1, 39]
 attention_mask: [1, 1, 39, 39]   # блочно-каузальная additive mask
@@ -302,7 +302,7 @@ last_hidden:    [1, 39, H]       # H = hidden_size backbone
 
 Дальше pointer head читает:
 
-```text
+```diagram
 h_decide(Q1) = last_hidden[0, 24]      -> [H]
 h_opts(Q1)   = last_hidden[0, [17,23]] -> [2, H]
 logits(Q1)   = head(h_decide, h_opts)  -> [2]
@@ -314,7 +314,7 @@ logits(Q2)   = [2]
 
 В row form тот же запрос стал бы двумя строками:
 
-```text
+```diagram
 row 1: ids length 7+18 = 25, pos restarts at 7
 row 2: ids length 7+14 = 21, pos restarts at 7
 

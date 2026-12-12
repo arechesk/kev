@@ -88,12 +88,12 @@
 
 будет виден модели как текст
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{YAML}
 \begin{Verbatim}[commandchars=\\\{\}]
-ticket:
-  channel: email
-  body: I was charged twice. Please fix this ASAP.
-customer\PYGZus{}tier: pro
+\PYG{n+nt}{ticket}\PYG{p}{:}
+\PYG{+w}{  }\PYG{n+nt}{channel}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{email}
+\PYG{+w}{  }\PYG{n+nt}{body}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{I}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{was}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{charged}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{twice.}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{Please}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{fix}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{this}\PYG{l+lScalar+lScalarPlain}{ }\PYG{l+lScalar+lScalarPlain}{ASAP.}
+\PYG{n+nt}{customer\PYGZus{}tier}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{pro}
 \end{Verbatim}
 \end{kevcodebox}
 
@@ -455,7 +455,7 @@ customer\PYGZus{}tier: pro
 
 Ключи в \texttt{answers} совпадают с ключами в \texttt{questions}. Для каждого типа форма фиксированная:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Псевдокод}
 \begin{Verbatim}[commandchars=\\\{\}]
 noul   \PYGZhy{}\PYGZgt{} \PYGZob{}type, noul\PYGZcb{}
 choice \PYGZhy{}\PYGZgt{} \PYGZob{}type, choice, confidence, probabilities\PYGZcb{}
@@ -477,21 +477,21 @@ score  \PYGZhy{}\PYGZgt{} \PYGZob{}type, score, legend, probabilities, confidenc
 
 \texttt{confidence} --- самая часто неправильно понятая часть ответа. Для \texttt{choice} она вычисляется так:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-confidence = (p\PYGZus{}max \PYGZhy{} 1/K) / (1 \PYGZhy{} 1/K)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Confidence для choice}
+\[
+\mathrm{confidence} = \frac{p_{\max} - 1/K}{1 - 1/K}
+\]
+\end{kevformula}
 
 где \texttt{K} --- число вариантов, \texttt{p\_max} --- максимальная вероятность. При одном варианте confidence равна 1.0. При равномерном распределении она равна 0.0.
 
 Для \texttt{score} формула другая:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-confidence = 1 \PYGZhy{} E|level \PYGZhy{} mode| / (L \PYGZhy{} 1)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Confidence для score}
+\[
+\mathrm{confidence} = 1 - \frac{\mathbb{E}\,|\mathrm{level} - \mathrm{mode}|}{L - 1}
+\]
+\end{kevformula}
 
 где \texttt{mode} --- наиболее вероятный уровень, \texttt{L} --- число уровней. Это аппроксимация «расстояния от модального уровня», а не каноническая вероятность правильности.
 

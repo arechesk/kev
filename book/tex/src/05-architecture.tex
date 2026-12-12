@@ -6,7 +6,7 @@
 
 Конвейер Kev можно описать одной цепочкой:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 state + questions + options
         │
@@ -43,7 +43,7 @@ backbone forward pass         (packed mask или row form)
 
 \texttt{encode()} в \texttt{kev/model.py} строит последовательность в два этапа. Сначала идёт state-префикс:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 \PYGZlt{}state\PYGZgt{}  ...токены state...
 \end{Verbatim}
@@ -51,7 +51,7 @@ backbone forward pass         (packed mask или row form)
 
 Затем для каждого вопроса добавляется отдельная ветка:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 \PYGZlt{}q\PYGZgt{} инструкция \PYGZlt{}opt\PYGZgt{} вариант 1 \PYGZlt{}/opt\PYGZgt{} \PYGZlt{}opt\PYGZgt{} вариант 2 \PYGZlt{}/opt\PYGZgt{} ... \PYGZlt{}decide\PYGZgt{}
 \end{Verbatim}
@@ -61,7 +61,7 @@ backbone forward pass         (packed mask или row form)
 
 Минимальный пример на уровне структуры:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 ids:  [S,  s1, s2, s3, Q,  i1, i2, O,  a1, C,  O,  b1, C,  D,  Q,  i1, i2, O,  x1, C,  O,  y1, C,  D]
 seg:  [0,  0,  0,  0,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  2,  2,  2,  2,  2,  2,  2,  2,  2,  2]
@@ -93,7 +93,7 @@ opt:  [\PYGZhy{}1,\PYGZhy{}1,\PYGZhy{}1,\PYGZhy{}1, \PYGZhy{}1,\PYGZhy{}1,\PYGZh
 
 Обычная causal (причинная) mask в decoder-LM решает одну задачу: предсказать следующий токен. Токен на позиции \texttt{t} может смотреть только на токены \texttt{0..t}, но не на будущее. Для последовательности из 6 токенов маска выглядит так:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
             keys (на что смотрим)
             t0 t1 t2 t3 t4 t5
@@ -112,7 +112,7 @@ query t5 [  1  1  1  1  1  1 ]
 
 Представьте, что мы просто склеили в одну строку state и два вопроса:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 [state] [question 1 + options] [question 2 + options]
 \end{Verbatim}
@@ -137,7 +137,7 @@ Decision-модели нужен не просто «не смотреть в б
 
 Kev строит packed последовательность: сначала state prefix, затем отдельная branch для каждого вопроса.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 [S state tokens] [Q1 instruction + options + decide] [Q2 instruction + options + decide]
 \end{Verbatim}
@@ -159,7 +159,7 @@ Kev строит packed последовательность: сначала sta
 
 В виде схемы (1 --- можно смотреть, 0 --- нельзя):
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
             keys →
           S  S  S  Q1 Q1 Q1 Q1 Q2 Q2 Q2 Q2
@@ -271,7 +271,7 @@ Option token вопроса 1 & State + instruction/предыдущие option 
 
 Row form для двух вопросов выглядит так:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 row 1: [state] [question 1 branch]
 row 2: [state] [question 2 branch]
@@ -309,7 +309,7 @@ attention-only, но packed слишком длинный & row form & Маск�
 
 В row form каждая question-ветка превращается в отдельную каузальную строку:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 row 1: [state tokens] + [question 1 branch]
 row 2: [state tokens] + [question 2 branch]
@@ -335,12 +335,12 @@ row 3: [state tokens] + [question 3 branch]
 
 \texttt{PointerHead} в \texttt{kev/model.py} --- это две линейные проекции:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Python}
 \begin{Verbatim}[commandchars=\\\{\}]
-q = W\PYGZus{}q * h\PYGZus{}decide
-k\PYGZus{}i = W\PYGZus{}k * h\PYGZus{}\PYGZob{}option\PYGZus{}i\PYGZcb{}
-z\PYGZus{}i = (q · k\PYGZus{}i) / sqrt(dp)
-p = softmax(z / T)          \PYGZsh{} T применяется только в eval mode
+\PYG{n}{q} \PYG{o}{=} \PYG{n}{W\PYGZus{}q} \PYG{o}{*} \PYG{n}{h\PYGZus{}decide}
+\PYG{n}{k\PYGZus{}i} \PYG{o}{=} \PYG{n}{W\PYGZus{}k} \PYG{o}{*} \PYG{n}{h\PYGZus{}}\PYG{p}{\PYGZob{}}\PYG{n}{option\PYGZus{}i}\PYG{p}{\PYGZcb{}}
+\PYG{n}{z\PYGZus{}i} \PYG{o}{=} \PYG{p}{(}\PYG{n}{q} \PYG{err}{·} \PYG{n}{k\PYGZus{}i}\PYG{p}{)} \PYG{o}{/} \PYG{n}{sqrt}\PYG{p}{(}\PYG{n}{dp}\PYG{p}{)}
+\PYG{n}{p} \PYG{o}{=} \PYG{n}{softmax}\PYG{p}{(}\PYG{n}{z} \PYG{o}{/} \PYG{n}{T}\PYG{p}{)}          \PYG{c+c1}{\PYGZsh{} T применяется только в eval mode}
 \end{Verbatim}
 \end{kevcodebox}
 
@@ -390,7 +390,7 @@ packed total & 39 & \texttt{7\ +\ 18\ +\ 14} \\
 
 Тогда packed encoding даёт:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 ids: [39]
 seg: [39]          \PYGZsh{} значения 0,1,1,...,2,2,...
@@ -403,7 +403,7 @@ opt\PYGZus{}idx:    [[17, 23], [33, 37]]
 
 Если \texttt{B=1}, backbone на packed-форме получает:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 input\PYGZus{}ids:      [1, 39]
 position\PYGZus{}ids:   [1, 39]
@@ -414,7 +414,7 @@ last\PYGZus{}hidden:    [1, 39, H]       \PYGZsh{} H = hidden\PYGZus{}size backb
 
 Дальше pointer head читает:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 h\PYGZus{}decide(Q1) = last\PYGZus{}hidden[0, 24]      \PYGZhy{}\PYGZgt{} [H]
 h\PYGZus{}opts(Q1)   = last\PYGZus{}hidden[0, [17,23]] \PYGZhy{}\PYGZgt{} [2, H]
@@ -428,7 +428,7 @@ logits(Q2)   = [2]
 
 В row form тот же запрос стал бы двумя строками:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 row 1: ids length 7+18 = 25, pos restarts at 7
 row 2: ids length 7+14 = 21, pos restarts at 7

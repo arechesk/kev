@@ -8,7 +8,7 @@
 
 Ваш delta — это не «модель» в одном файле. Это набор:
 
-```text
+```tree
 runs/my-delta/00-trial-0/checkpoint/
   head.pt                 # PointerHead: веса, temperature, temperature_fit
   adapter_config.json     # LoRA: r, alpha, targets

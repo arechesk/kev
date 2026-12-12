@@ -26,7 +26,7 @@ Decision-модель отвечает в фиксированном форма�
 
 `kev/model.py: encode` укладывает ветку вопроса так:
 
-```text
+```diagram
 state  <q> инструкция  <opt> вариант 1 </opt>  <opt> вариант 2 </opt>  ...  <decide>
 ```
 

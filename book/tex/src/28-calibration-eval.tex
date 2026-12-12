@@ -12,14 +12,14 @@
 
 Калибровка даёт один скаляр --- температуру --- который растягивает или сжимает распределение вероятностей. На том же наборе температура 3.56 снижает ECE с 0.224 до 0.037, не меняя ни одного ответа. Вот отчёт целиком, из \texttt{runs/kev-9b-wanli-v1/calibration.json}:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Вывод}
 \begin{Verbatim}[commandchars=\\\{\}]
-n=256  shipped T=2.30  workload T=3.56  folds T=[3.82, 3.82, 3.32, 3.56, 3.48]
-arm              acc    ece  brier    nll   conf  c\PYGZhy{}err  cov@5\PYGZpc{}   aurc
-raw            0.703  0.224  0.501  1.306  0.923  0.184   0.31  0.150
-shipped        0.703  0.131  0.434  0.753  0.821  0.082   0.16  0.148
-workload       0.703  0.048  0.407  0.694  0.725  0.012   0.16  0.148
-workload\PYGZus{}oof   0.703  0.037  0.410  0.700  0.722  0.016   0.14  0.157
+\PYG{g+go}{n=256  shipped T=2.30  workload T=3.56  folds T=[3.82, 3.82, 3.32, 3.56, 3.48]}
+\PYG{g+go}{arm              acc    ece  brier    nll   conf  c\PYGZhy{}err  cov@5\PYGZpc{}   aurc}
+\PYG{g+go}{raw            0.703  0.224  0.501  1.306  0.923  0.184   0.31  0.150}
+\PYG{g+go}{shipped        0.703  0.131  0.434  0.753  0.821  0.082   0.16  0.148}
+\PYG{g+go}{workload       0.703  0.048  0.407  0.694  0.725  0.012   0.16  0.148}
+\PYG{g+go}{workload\PYGZus{}oof   0.703  0.037  0.410  0.700  0.722  0.016   0.14  0.157}
 \end{Verbatim}
 \end{kevcodebox}
 
@@ -29,11 +29,11 @@ workload\PYGZus{}oof   0.703  0.037  0.410  0.700  0.722  0.016   0.14  0.157
 
 Логиты модели --- числа до softmax. Температура делит их перед softmax:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-p\PYGZus{}i = exp(z\PYGZus{}i / T) / sum\PYGZus{}j exp(z\PYGZus{}j / T)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Температура}
+\[
+p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}
+\]
+\end{kevformula}
 
 При \texttt{T\ =\ 1} вероятности такие, какими их выдала модель. При \texttt{T\ \textgreater{}\ 1} распределение сглаживается: уверенность падает, но порядок сохраняется, потому что деление на положительное число не меняет сравнений. При \texttt{T\ \textless{}\ 1} распределение обостряется.
 
@@ -88,12 +88,12 @@ p\PYGZus{}i = exp(z\PYGZus{}i / T) / sum\PYGZus{}j exp(z\PYGZus{}j / T)
 
 В отчёте есть блок \texttt{oof\_vs\_shipped} --- парный bootstrap \texttt{workload\_oof} против \texttt{shipped}:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Вывод}
 \begin{Verbatim}[commandchars=\\\{\}]
-ece                        \PYGZhy{}0.094  95\PYGZpc{} CI [\PYGZhy{}0.112, \PYGZhy{}0.023]
-brier                      \PYGZhy{}0.024  95\PYGZpc{} CI [\PYGZhy{}0.042, \PYGZhy{}0.006]
-coverage\PYGZus{}at\PYGZus{}5pct\PYGZus{}error     \PYGZhy{}0.027  95\PYGZpc{} CI [\PYGZhy{}0.176, +0.008]
-aurc                       +0.008  95\PYGZpc{} CI [+0.003, +0.014]
+\PYG{g+go}{ece                        \PYGZhy{}0.094  95\PYGZpc{} CI [\PYGZhy{}0.112, \PYGZhy{}0.023]}
+\PYG{g+go}{brier                      \PYGZhy{}0.024  95\PYGZpc{} CI [\PYGZhy{}0.042, \PYGZhy{}0.006]}
+\PYG{g+go}{coverage\PYGZus{}at\PYGZus{}5pct\PYGZus{}error     \PYGZhy{}0.027  95\PYGZpc{} CI [\PYGZhy{}0.176, +0.008]}
+\PYG{g+go}{aurc                       +0.008  95\PYGZpc{} CI [+0.003, +0.014]}
 \end{Verbatim}
 \end{kevcodebox}
 
@@ -165,11 +165,11 @@ ECE хороший, Brier плохой & вероятности на невер�
 
 Порог выбирается по стоимости, а не по красоте числа:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-цена = coverage * (1 \PYGZhy{} risk) * выгода \PYGZhy{} coverage * risk * цена\PYGZus{}ошибки
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Ожидаемая выгода}
+\[
+\text{цена} = \mathrm{coverage}\,(1 - \mathrm{risk})\,\text{выгода} - \mathrm{coverage}\,\mathrm{risk}\,\text{цена\_ошибки}
+\]
+\end{kevformula}
 
 Если ошибка дороже выгоды в десять раз, выгодный риск ниже. Если ошибка дешёвая (человек всё равно проверяет), можно принимать больше. Считайте на своих числах, а не на чужих.
 

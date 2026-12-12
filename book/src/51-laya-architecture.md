@@ -8,7 +8,7 @@ Laya — это decision model из репозитория `nandhakishorm/laya` 
 
 Laya решает ту же базовую задачу decision API:
 
-```text
+```diagram
 state + typed question + options  ->  answer (+ confidence/score)
 ```
 
@@ -43,7 +43,7 @@ QTYPE_NAMES = {v: k for k, v in QTYPES.items()}
 
 Laya строит одну последовательность:
 
-```text
+```diagram
 [CLS] <qtype> question: ... [SEP] [MASK] opt1 [MASK] opt2 ... [SEP] state [SEP]
 ```
 
@@ -55,7 +55,7 @@ Laya строит одну последовательность:
 
 ASCII-схема:
 
-```text
+```diagram
 tokens:   [CLS]  type question ... [SEP] [MASK] option A ... [MASK] option B ... [SEP] state ... [SEP]
 roles:     cls    instruction              marker  option span  marker option span        context
 readout:                                  ^                  ^
@@ -80,7 +80,7 @@ readout:                                  ^                  ^
 
 Упрощённо:
 
-```text
+```diagram
 input_ids / attention / layout
         |
         v

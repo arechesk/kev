@@ -4,7 +4,7 @@
 
 Encoder-only модель читает вход целиком и строит представления токенов/последовательности. В отличие от decoder-only LLM, она обычно не генерирует текст по одному токену, а использует bidirectional attention.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 Decoder\PYGZhy{}only (GPT/Qwen):          Encoder\PYGZhy{}only (BERT/ModernBERT):
 x1 x2 x3 \PYGZhy{}\PYGZgt{} predicts next token   x1 x2 x3 \PYGZlt{}\PYGZhy{}\PYGZgt{} x1 x2 x3
@@ -87,7 +87,7 @@ Closed/API embedding service & Только API & Можно измерять п
 
 Мини-чеклист:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Текст}
 \begin{Verbatim}[commandchars=\\\{\}]
 LICENSE
 config.json

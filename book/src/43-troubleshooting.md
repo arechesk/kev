@@ -83,7 +83,7 @@ MLX всегда сворачивает адаптер и игнорирует `
 
 `kev/fused_qwen35.py` требует `flash-linear-attention==0.5.2` и `triton>=3.7.1`. Версия проверяется явно:
 
-```text
+```console
 RuntimeError: kev's fused kernels need flash-linear-attention==0.5.2, found 0.5.1;
 install that version or load with LoadOptions(fused=False) (KEV_FUSED=0 for kev.serve)
 ```

@@ -10,7 +10,7 @@
 
 Меняется только «голова» задачи. Вместо распределения по словарю на каждом шаге нам нужны логиты по вариантам, которые пришли в запросе. Поэтому архитектура превращается в конвейер:
 
-```text
+```diagram
 record (state + question + options)
         │
         ▼
@@ -70,7 +70,7 @@ def sanitize(text: str) -> str:
 
 Функция `build_packed_record()` собирает одну причинную последовательность. Концептуальная раскладка такая:
 
-```text
+```diagram
 [BOS]
 STATE:
 ...state text...
@@ -121,7 +121,7 @@ input_ids.extend(decide_ids)
 
 Тогда один пример даёт:
 
-```text
+```diagram
 input_ids      : [42]
 attention_mask : [42]      # 1 для реальных токенов
 option_pos     : [2]       # например [32, 40] — позиции </opt>
@@ -131,7 +131,7 @@ label          : [] scalar # 0 или 1
 
 После коллации батча из `B=4` примеров с максимальной длиной `L=64` и максимум `K=3` вариантов:
 
-```text
+```diagram
 input_ids      : [4, 64]
 attention_mask : [4, 64]
 block_mask     : [4, 1, 64, 64]
@@ -148,15 +148,15 @@ labels         : [4]
 
 Поэтому в скрипте рядом с causal mask строится block mask. Правило простое:
 
-```text
-allow(i, j) = causal(i, j) AND (block_j == prefix OR block_j == block_i)
-```
+:::formula Маска блоков
+\mathrm{allow}(i, j) = \mathrm{causal}(i, j) \land \bigl(\mathrm{block}_j = \mathrm{prefix} \lor \mathrm{block}_j = \mathrm{block}_i\bigr)
+:::
 
 Prefix имеет `block_id = 0`. Каждый option span получает свой block id. `<decide>` получает отдельный block id вопроса и может видеть prefix и option spans этого же вопроса.
 
 Для packed-входа из двух вопросов это выглядит так:
 
-```text
+```diagram
              keys →
            S  S  Q1 Q1 Q1 Q2 Q2 Q2
          S 1  0  0  0  0  0  0  0
@@ -197,7 +197,7 @@ return z if self.training or self.temperature == 1.0 else z / self.temperature
 
 Размерности здесь стоит проговорить явно:
 
-```text
+```diagram
 h_decide : [H]        или [B, H]
 h_opts   : [K, H]     или [B, K, H]
 q        : [Dp]       или [B, Dp]

@@ -123,7 +123,7 @@ SETTINGS = dict(
 
 Паттерн запуска:
 
-```text
+```diagram
 preview settings -> upload train/dev -> create fine_tuning job -> save job id
 ```
 

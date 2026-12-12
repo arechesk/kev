@@ -41,9 +41,7 @@
 
 При цитировании кода указывайте commit/tag:
 
-```text
 kev/model.py @ <commit-sha>
-```
 
 ## H.3 Внешние модели и репозитории
 
@@ -98,9 +96,7 @@ kev/model.py @ <commit-sha>
 
 Пример:
 
-```text
 См. `kev/model.py` (`branch_mask_batch`, commit 025d495) и model card Qwen/Qwen3.5-4B-Base (config.json, accessed 2026-12-12).
-```
 
 ## H.7 Чего не должно быть в источниках
 

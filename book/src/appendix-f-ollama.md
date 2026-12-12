@@ -117,7 +117,7 @@ print(out["answers"]["route"]["choice"], out["answers"]["route"]["confidence"])
 
 Если у вас есть свой GGUF (например, обычная генеративная модель или собственный экспорт), его можно упаковать в тег Ollama. Modelfile — это текстовый рецепт, а не сама модель.
 
-```text
+```dockerfile
 FROM ./my-decision-model.gguf
 TEMPLATE {{ .Prompt }}
 PARAMETER num_ctx 4096

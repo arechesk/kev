@@ -4,7 +4,7 @@
 
 ## 52.1 Карта кода
 
-```text
+```tree
 laya/
   common.py      # render_options, build_sequence, build_head, DecisionModel, calibration helpers
   fast.py        # быстрый/компилированный путь инференса, marker gather, batched scoring
@@ -107,7 +107,7 @@ act = self.act_head(pooled_or_marker_rep)
 
 Концептуально:
 
-```text
+```diagram
 build_sequence/build_head
       |
       v

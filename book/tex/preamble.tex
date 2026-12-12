@@ -57,7 +57,8 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.55em}
 \linespread{1.12}
-\setlength{\emergencystretch}{2em}
+\setlength{\emergencystretch}{5em}
+\tolerance=1500
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}%
 }
@@ -70,6 +71,10 @@
 \newcommand{\kevchapter}[2]{%
   \gdef\kev@kicker{#1}%
   \chapter{#2}%
+}
+\newcommand{\kevchapterstar}[2]{%
+  \gdef\kev@kicker{#1}%
+  \chapter*{#2}%
 }
 \newcommand{\kevchapterkicker}{\kev@kicker}
 \makeatother
@@ -131,7 +136,7 @@
 \addto\captionsrussian{\renewcommand{\contentsname}{Содержание}}
 \renewcommand{\cfttoctitlefont}{\sffamily\bfseries\Large}
 \renewcommand{\cftaftertoctitle}{\par\vspace{6mm}}
-\renewcommand{\cftpartfont}{\sffamily\bfseries\small\color{muted}\MakeUppercase}
+\renewcommand{\cftpartfont}{\sffamily\bfseries\small\color{muted}}
 \renewcommand{\cftpartpagefont}{\sffamily\small\color{muted}}
 \renewcommand{\cftchapfont}{\sffamily\bfseries}
 \renewcommand{\cftchappagefont}{\sffamily\bfseries}
@@ -167,7 +172,6 @@
 
 \newtcolorbox{kevformula}[1]{
   enhanced,
-  breakable,
   colback=formulabg,
   colframe=codeframe,
   boxrule=0.5pt,

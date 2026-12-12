@@ -49,7 +49,7 @@ def user_tokens(tok, text):
 
 `encode` собирает запись так:
 
-```text
+```diagram
 <state> state-токены
   <q> инструкция  <opt> вариант 1 </opt>  <opt> вариант 2 </opt>  ...  <decide>
   <q> инструкция  <opt> вариант 1 </opt>  ...                       <decide>
@@ -90,7 +90,7 @@ Packed-форма передаёт в backbone одну последовател
 
 В обычном decoder-LM токен `i` видит все токены `j <= i`:
 
-```text
+```diagram
 LM causal:
       j0 j1 j2 j3 j4
   i0 [ 1  0  0  0  0]
@@ -163,7 +163,7 @@ def branch_mask_batch(segs, device, dtype=torch.float32, opts=None, length=None)
 
 Один и тот же state используется всеми вопросами. Это можно представить как prefix, от которого расходятся независимые ветки:
 
-```text
+```diagram
                     ┌─ [q1 instr][opt][opt][decide]
 [state prefix] ─────┤
                     └─ [q2 instr][opt][opt][decide]
@@ -272,7 +272,7 @@ def rows_of(enc):
 
 `encode` возвращает `pos` — не сквозной счётчик по всей записи. State занимает позиции `0..S-1`, где `S = 1 + len(state_tokens)` (единица — открывающий `<state>`). Каждая ветка начинает нумерацию заново с `p0 = S`:
 
-```text
+```diagram
 state:   pos 0 1 2 ... S-1
 ветка 1: pos S S+1 S+2 ... S+L1-1
 ветка 2: pos S S+1 S+2 ... S+L2-1
@@ -312,7 +312,7 @@ state:   pos 0 1 2 ... S-1
 
 Строка `"Customer is angry"` и JSON `{"customer": {"mood": "angry"}}` — это разное число токенов и разный текст для модели. `api.render` превращает структуру в плоский текст с метками:
 
-```text
+```yaml
 order_id: 4821
 amount: 129.99
 items:

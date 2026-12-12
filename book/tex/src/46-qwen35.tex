@@ -6,7 +6,7 @@ Kev не обучает языковую модель с нуля. Он берё
 
 Qwen3.5 --- семейство моделей (dense и MoE, text и multimodal варианты). Для Kev важна текстовая causal-LM часть: она превращает токены в скрытые состояния \(h_t\), а Kev уже поверх этих состояний считает logits вариантов.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 Qwen3.5 backbone
   tokens + mask/positions
@@ -30,7 +30,7 @@ Kev pointer head (query=\PYGZlt{}decide\PYGZgt{}, keys=option spans)
 
 Типичный паттерн (для dense 0.8B/4B/9B в model card): 3 слоя DeltaNet на 1 слой полного attention (соотношение 3:1).
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 пример layout (идея):
 [DeltaNet, DeltaNet, DeltaNet, FullAttention] x N
@@ -84,7 +84,7 @@ Kev pointer head (query=\PYGZlt{}decide\PYGZgt{}, keys=option spans)
 
 Следствие для Kev:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 full attention only  \PYGZhy{}\PYGZgt{} можно packed block\PYGZhy{}causal mask
 hybrid (есть DeltaNet) \PYGZhy{}\PYGZgt{} нужен row form (state + одна question branch)

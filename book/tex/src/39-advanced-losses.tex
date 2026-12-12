@@ -8,29 +8,29 @@
 
 Голова выдаёт логиты \texttt{z\_0\ …\ z\_\{K-1\}} --- по одному на вариант ответа. Softmax превращает их в распределение:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-p\PYGZus{}i = exp(z\PYGZus{}i) / sum\PYGZus{}j exp(z\PYGZus{}j)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Softmax}
+\[
+p_i = \frac{\exp(z_i)}{\sum_j \exp(z_j)}
+\]
+\end{kevformula}
 
 Для записи с жёсткой меткой \texttt{y} функция потерь --- cross-entropy:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-CE = \PYGZhy{}log p\PYGZus{}y
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Cross-entropy}
+\[
+\mathrm{CE} = -\log p_y
+\]
+\end{kevformula}
 
 У неё есть важное свойство: CE награждает не только правильный ответ, но и уверенность. Вероятность 0.51 для правильного варианта даёт большую потерю, чем 0.99, поэтому обучение на CE заодно двигает калибровку, хотя её никто не просил.
 
 У записи может быть soft target --- распределение \texttt{t\_i}, а не индекс. Тогда используется
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-CE\PYGZus{}soft = \PYGZhy{}sum\PYGZus{}i t\PYGZus{}i log p\PYGZus{}i
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Soft-target cross-entropy}
+\[
+\mathrm{CE}_{\mathrm{soft}} = -\sum_i t_i \log p_i
+\]
+\end{kevformula}
 
 Это не отдельный флаг: \texttt{question\_loss} смотрит на поле \texttt{target} у вопроса и, если оно есть, считает именно такую форму. Это единственный «продвинутый» вариант, давший в Kev положительный результат (39.6).
 
@@ -40,40 +40,42 @@ CE\PYGZus{}soft = \PYGZhy{}sum\PYGZus{}i t\PYGZus{}i log p\PYGZus{}i
 
 \textbf{Brier score} для категориального ответа --- сумма квадратов отклонений вероятностей от one-hot метки:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-Brier = sum\PYGZus{}i (p\PYGZus{}i \PYGZhy{} 1[i = y])\PYGZca{}2
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Brier score}
+\[
+\mathrm{Brier} = \sum_i (p_i - \mathbf{1}[i = y])^2
+\]
+\end{kevformula}
 
 Это strictly proper scoring rule: минимум достигается только на честных вероятностях. В \texttt{kev.train} он не заменяет CE, а добавляется к нему с весом \texttt{-\/-brier\_w}:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-loss = CE + brier\PYGZus{}w * Brier
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{CE + Brier}
+\[
+\mathcal{L} = \mathrm{CE} + \lambda_{\mathrm{brier}}\,\mathrm{Brier}
+\]
+\end{kevformula}
 
 Добавка меняет баланс между точностью и калибровкой, и этот баланс надо проверять на отложенных строках, а не на train loss.
 
 \textbf{Focal loss} умножает CE на \texttt{(1\ -\ p\_y)\^{}gamma}:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-FL = (1 \PYGZhy{} p\PYGZus{}y)\PYGZca{}gamma * CE
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Focal loss}
+\[
+\mathrm{FL} = (1 - p_y)^{\gamma}\,\mathrm{CE}
+\]
+\end{kevformula}
 
 При \texttt{gamma\ \textgreater{}\ 0} лёгкие примеры (высокая \texttt{p\_y}) вносят меньший вклад, а трудные --- больший. Это стандартный приём в детекции объектов, где классы крайне несбалансированы. В decision-задаче дисбаланс тоже бывает, но «трудный» пример не всегда «полезный»: часто это шумная метка или вопрос, на который в state нет ответа.
 
 \textbf{Label smoothing} заменяет one-hot на \texttt{(1\ -\ eps)} для правильного класса и \texttt{eps\ /\ (K\ -\ 1)} для остальных:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-t\PYGZus{}i = 1 \PYGZhy{} eps          if i = y
-t\PYGZus{}i = eps / (K \PYGZhy{} 1)    otherwise
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Label smoothing}
+\[
+t_i = \begin{cases}
+1 - \varepsilon, & i = y, \\
+\dfrac{\varepsilon}{K - 1}, & \text{иначе}.
+\end{cases}
+\]
+\end{kevformula}
 
 Формально это учит модель не быть слишком уверенной. Побочный эффект: smoothing тянет распределение к равномерному даже там, где модель не сомневается. На однозначных примерах это ухудшает selective prediction: модель перестаёт отделять «уверенно правильно» от «уверенно неправильно».
 
@@ -120,11 +122,11 @@ Anchor KL & близость к базе & проверен, не выбран &
 
 Для \texttt{K} уровней RPS сравнивает накопленные распределения:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-RPS = (1 / (K \PYGZhy{} 1)) * sum\PYGZus{}\PYGZob{}k=0\PYGZcb{}\PYGZca{}\PYGZob{}K\PYGZhy{}2\PYGZcb{} (sum\PYGZus{}\PYGZob{}i\PYGZlt{}=k\PYGZcb{} p\PYGZus{}i \PYGZhy{} sum\PYGZus{}\PYGZob{}i\PYGZlt{}=k\PYGZcb{} t\PYGZus{}i)\PYGZca{}2
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{RPS}
+\[
+\mathrm{RPS} = \frac{1}{K - 1}\sum_{k=0}^{K-2}\Bigl(\sum_{i \le k} p_i - \sum_{i \le k} t_i\Bigr)^2
+\]
+\end{kevformula}
 
 где \texttt{t} --- one-hot метка. В коде \texttt{question\_loss} при \texttt{ord\_w\ \textgreater{}\ 0} и \texttt{qtype\ ==\ "score"} добавляет \texttt{ord\_w\ *\ RPS} к CE. RPS --- proper scoring rule для порядковых исходов: он учитывает расстояние между уровнями, а не только попадание в точный.
 
@@ -136,11 +138,11 @@ Decision-модель не должна зависеть от порядка в�
 
 \texttt{-\/-perm\_kl} включает дополнительный проход по переставленной копии записи. Для вопроса с вариантами в двух порядках считается симметричная KL:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-KL\PYGZus{}sym = 0.5 * (KL(p1 || p2) + KL(p2 || p1))
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Симметричная KL}
+\[
+\mathrm{KL}_{\mathrm{sym}} = \frac{1}{2}\bigl(\mathrm{KL}(p_1 \,\|\, p_2) + \mathrm{KL}(p_2 \,\|\, p_1)\bigr)
+\]
+\end{kevformula}
 
 где \texttt{p2} переставлено обратно к порядку \texttt{p1}. \texttt{-\/-perm\_frac} задаёт долю записей, для которых делается второй проход (по умолчанию 0.3). В \texttt{batch\_loss} штраф добавляется к общему лоссу с весом \texttt{perm\_kl}.
 
@@ -156,11 +158,11 @@ Delta-обучение на узком домене может «стереть�
 
 \texttt{kev.anchors} читает zero-shot распределения базы по логитам следующего токена (буквы A, B, C\ldots) и сохраняет их в JSON, ключом по \texttt{record\_id} и \texttt{qid}. В обучении \texttt{anchor\_loss} считает
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-KL(base || model) = sum\PYGZus{}i t\PYGZus{}i (log t\PYGZus{}i \PYGZhy{} log p\PYGZus{}i)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Anchor KL}
+\[
+\mathrm{KL}(\mathrm{base} \,\|\, \mathrm{model}) = \sum_i t_i\,(\log t_i - \log p_i)
+\]
+\end{kevformula}
 
 где \texttt{t} --- распределение базы по текущему набору вариантов. Если набор изменился (например, вставили none-of-the-above), вопрос пропускается: сравнивать распределения по разным ключам нельзя.
 

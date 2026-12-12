@@ -8,7 +8,7 @@ Kev использует \texttt{AutoModelForCausalLM.from\_pretrained(...).mode
 
 У Qwen3.5-4B-Base 32 слоя, hidden size 2560. Конфигурация \texttt{layer\_types} чередует два типа:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 linear, linear, linear, full, linear, linear, linear, full, ...
 \end{Verbatim}
@@ -84,12 +84,14 @@ LoRA применяется в fp32 и сливается с базой в fp32 
 
 Формула в \texttt{PointerHead.forward}:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-z\PYGZus{}j = (k(h\PYGZus{}opt\PYGZus{}j) · q(h\PYGZus{}decide)) / sqrt(dp)
-p   = softmax(z / T)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Скалярное произведение и softmax}
+\[
+\begin{aligned}
+z_j &= \frac{k(h_{\mathrm{opt}_j}) \cdot q(h_{\mathrm{decide}})}{\sqrt{d_p}} \\
+p &= \mathrm{softmax}(z / T)
+\end{aligned}
+\]
+\end{kevformula}
 
 Здесь \texttt{q} и \texttt{k} --- две линейные проекции \texttt{hidden\_size\ →\ 256} (по умолчанию \texttt{-\/-head\_dim\ 256}), \texttt{dp\ =\ 256}, \texttt{T} --- температура. Смещения у проекций есть (стандартный \texttt{nn.Linear}), поэтому параметров примерно \texttt{2\ ×\ (2560\ ×\ 256\ +\ 256)\ ≈\ 1.31M} для Qwen3.5-4B. Это меньше 0.1\% модели.
 
@@ -140,7 +142,7 @@ p   = softmax(z / T)
 
 Тензорная прогулка для одной записи:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 ids [L=77] → backbone → last\PYGZus{}hidden\PYGZus{}state [77, 2560]
 h\PYGZus{}decide = h[decide\PYGZus{}idx]        → [Q, 2560]
@@ -190,7 +192,7 @@ softmax(logits / T)             → [K]
 
 Градиент идёт по цепочке:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 CE или RPS
   \PYGZhy{}\PYGZgt{} softmax(z)

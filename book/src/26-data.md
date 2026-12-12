@@ -75,7 +75,7 @@ DISTRACTORS = {"weather": "Bad weather caused it", "purple": "The colour purple"
 
 Контрастивная пара — две записи, которые отличаются одним фактом, а правильные ответы у них разные. Это самый сильный способ научить модель читать state, а не угадывать по теме.
 
-```text
+```yaml
 state A: "The order arrived on March 3. The customer wants a refund."
 state B: "The order arrived on March 3. The customer wants an exchange."
 question: "What does the customer want?"

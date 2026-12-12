@@ -42,31 +42,31 @@
 
 \textbf{NLL} (negative log-likelihood) штрафует вероятность правильного класса:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-NLL = \PYGZhy{}log(p\PYGZus{}y)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{NLL}
+\[
+\mathrm{NLL} = -\log(p_y)
+\]
+\end{kevformula}
 
 Если модель дала правильному классу 0.99, NLL мал. Если 0.01 --- большой. NLL особенно чувствителен к уверенным ошибкам.
 
 \textbf{Brier score} для многоклассового случая в \texttt{kev/metrics.py} считается как сумма квадратов отклонений от one-hot вектора:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-Brier = sum\PYGZus{}i (p\PYGZus{}i \PYGZhy{} 1[i == y])\PYGZca{}2
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Brier score}
+\[
+\mathrm{Brier} = \sum_i \bigl(p_i - \mathbf{1}[i = y]\bigr)^2
+\]
+\end{kevformula}
 
 Чем меньше, тем лучше. Brier мягче NLL на экстремальных ошибках и удобен как «общая» оценка вероятностного качества.
 
 \textbf{ECE} (Expected Calibration Error) --- эвристика по бинам уверенности. В \texttt{metrics.ece()} confidence бьётся на 10 равных интервалов. Для каждого непустого бина считается разница между средней уверенностью и средней точностью:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-ECE = sum\PYGZus{}b (|B\PYGZus{}b| / N) * |acc(B\PYGZus{}b) \PYGZhy{} conf(B\PYGZus{}b)|
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{ECE}
+\[
+\mathrm{ECE} = \sum_b \frac{|B_b|}{N}\,\bigl|\mathrm{acc}(B_b) - \mathrm{conf}(B_b)\bigr|
+\]
+\end{kevformula}
 
 ECE полезен, но груб: он зависит от числа бинов, мало чувствителен к редким ошибкам и может выглядеть хорошим при плохой разрешающей способности. Поэтому в Kev ECE не используется одна.
 
@@ -111,12 +111,14 @@ N в бине
 
 Можно посчитать грубый вклад в ECE:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-ECE \PYGZti{}= (120/1070)*|0.53\PYGZhy{}0.55| + (180/1070)*|0.60\PYGZhy{}0.66| + ... + (300/1070)*|0.76\PYGZhy{}0.94|
-    \PYGZti{}= 0.089
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{ECE по таблице}
+\[
+\begin{aligned}
+\mathrm{ECE} &\approx \frac{120}{1070}|0.53-0.55| + \frac{180}{1070}|0.60-0.66| + \dots + \frac{300}{1070}|0.76-0.94| \\
+&\approx 0.089
+\end{aligned}
+\]
+\end{kevformula}
 
 Это учебная арифметика по округлённым числам. В реальном отчёте используйте \texttt{metrics.ece()} или \texttt{report.json}, а не ручной подсчёт.
 
@@ -124,11 +126,11 @@ ECE \PYGZti{}= (120/1070)*|0.53\PYGZhy{}0.55| + (180/1070)*|0.60\PYGZhy{}0.66| +
 
 Самый простой пост-хок метод калибровки --- temperature scaling. Логиты делятся на положительную температуру \(T\) перед softmax:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-p\PYGZus{}i(T) = exp(z\PYGZus{}i / T) / sum\PYGZus{}j exp(z\PYGZus{}j / T)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Температура}
+\[
+p_i(T) = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}
+\]
+\end{kevformula}
 
 Смысл параметра:
 

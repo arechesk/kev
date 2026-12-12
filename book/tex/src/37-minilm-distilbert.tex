@@ -36,7 +36,7 @@ Encoder смотрит на текст двунаправленно: кажды�
 
 Самый простой и безопасный способ.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Псевдокод}
 \begin{Verbatim}[commandchars=\\\{\}]
 (state, question, option\PYGZus{}1) \PYGZhy{}\PYGZgt{} score\PYGZus{}1
 (state, question, option\PYGZus{}2) \PYGZhy{}\PYGZgt{} score\PYGZus{}2
@@ -51,7 +51,7 @@ softmax([score\PYGZus{}1, score\PYGZus{}2, score\PYGZus{}3])
 
 Все варианты в одном входе:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 [CLS] state question [SEP] option\PYGZus{}1 [SEP] option\PYGZus{}2 [SEP] option\PYGZus{}3 [SEP]
 \end{Verbatim}

@@ -10,7 +10,7 @@ Kev использует `AutoModelForCausalLM.from_pretrained(...).model` — �
 
 У Qwen3.5-4B-Base 32 слоя, hidden size 2560. Конфигурация `layer_types` чередует два типа:
 
-```text
+```diagram
 linear, linear, linear, full, linear, linear, linear, full, ...
 ```
 
@@ -54,10 +54,12 @@ LoRA добавляет к выбранным линейным проекция�
 
 Формула в `PointerHead.forward`:
 
-```text
-z_j = (k(h_opt_j) · q(h_decide)) / sqrt(dp)
-p   = softmax(z / T)
-```
+:::formula Скалярное произведение и softmax
+\begin{aligned}
+z_j &= \frac{k(h_{\mathrm{opt}_j}) \cdot q(h_{\mathrm{decide}})}{\sqrt{d_p}} \\
+p &= \mathrm{softmax}(z / T)
+\end{aligned}
+:::
 
 Здесь `q` и `k` — две линейные проекции `hidden_size → 256` (по умолчанию `--head_dim 256`), `dp = 256`, `T` — температура. Смещения у проекций есть (стандартный `nn.Linear`), поэтому параметров примерно `2 × (2560 × 256 + 256) ≈ 1.31M` для Qwen3.5-4B. Это меньше 0.1% модели.
 
@@ -83,7 +85,7 @@ p   = softmax(z / T)
 
 Тензорная прогулка для одной записи:
 
-```text
+```diagram
 ids [L=77] → backbone → last_hidden_state [77, 2560]
 h_decide = h[decide_idx]        → [Q, 2560]
 h_opts   = h[opt_idx]           → [sum K, 2560]
@@ -121,7 +123,7 @@ softmax(logits / T)             → [K]
 
 Градиент идёт по цепочке:
 
-```text
+```diagram
 CE или RPS
   -> softmax(z)
   -> z = k(h_opt) · q(h_decide) / sqrt(dp)

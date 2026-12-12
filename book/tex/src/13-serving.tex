@@ -118,7 +118,7 @@ FastAPI работает в event loop. Он принимает соединен
 
 При низкой нагрузке запрос обслуживается почти сразу, и его время --- это один проход с малым батчем. При высокой нагрузке запрос ждёт, пока поток освободится, а затем делит проход с соседями. Пропускная способность растёт, но хвостовая задержка тоже: последний запрос батча ждёт, пока посчитаются все.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 клиент          FastAPI (event loop)        очередь          поток модели
   │  POST /v1/systemone │                      │                   │
@@ -185,11 +185,11 @@ FastAPI работает в event loop. Он принимает соединен
 
 \texttt{rows\_per\_pass} задаёт, сколько строк помещается в один forward. Формула простая:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-rows\PYGZus{}per\PYGZus{}pass = max(1, budget // (prefix\PYGZus{}len + max(длина строки)))
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Строк на проход}
+\[
+\mathrm{rows\_per\_pass} = \max\left(1, \left\lfloor \frac{\mathrm{budget}}{\mathrm{prefix\_len} + \max(\text{длина строки})} \right\rfloor\right)
+\]
+\end{kevformula}
 
 где \texttt{budget} по умолчанию равен \texttt{SERVE\_MAX\_PACKED}. Смысл в том, что память прохода ограничена одной максимальной строкой, сколько бы вопросов ни было в запросе, а строки независимы --- ответ не зависит от разбиения. На MLX у Kev-4B state на 4,8k токенов и 64 вопроса давали 24,7 ГБ пика одним проходом и 8,9 ГБ по одной строке; по одной строке было и быстрее, потому что исчезали 64 копии кэша state.
 
@@ -203,11 +203,11 @@ rows\PYGZus{}per\PYGZus{}pass = max(1, budget // (prefix\PYGZus{}len + max(дл�
 
 Разложим время одного запроса на части. Полное время на клиенте:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-t\PYGZus{}total = t\PYGZus{}network + t\PYGZus{}queue + t\PYGZus{}state + n\PYGZus{}passes * t\PYGZus{}rows + t\PYGZus{}head + t\PYGZus{}serialize
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Бюджет задержки}
+\[
+t_{\mathrm{total}} = t_{\mathrm{network}} + t_{\mathrm{queue}} + t_{\mathrm{state}} + n_{\mathrm{passes}} \cdot t_{\mathrm{rows}} + t_{\mathrm{head}} + t_{\mathrm{serialize}}
+\]
+\end{kevformula}
 
 \texttt{t\_network} --- сеть и прокси. \texttt{t\_queue} --- ожидание, пока поток модели освободится. \texttt{t\_state} --- проход по state, если префикса нет в кэше. \texttt{t\_rows} --- проход по строкам вопросов; \texttt{n\_passes} равно единице, если все строки помещаются в один проход, и больше единицы для длинных запросов. \texttt{t\_head} --- pointer head и softmax, обычно малая добавка. \texttt{t\_serialize} --- сборка JSON и запись ответа.
 
@@ -217,11 +217,11 @@ t\PYGZus{}total = t\PYGZus{}network + t\PYGZus{}queue + t\PYGZus{}state + n\PYGZ
 
 Опубликованная таблица README даёт порядок величин для одной машины: Kev-4B на H100 --- 18,1 мс на шесть вопросов о коротком тексте и 100,8 запросов в секунду при 64 клиентах; Kev-4B на L40S --- 41,5 мс и 51,4 запроса в секунду. Это снимок на конкретном стенде, а не гарантия; на вашем железе числа будут другими. Для оценки стоимости на миллион запросов возьмите цену GPU в час, разделите на 3600 и на измеренную пропускную способность в запросах в секунду:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-cost\PYGZus{}per\PYGZus{}1M = price\PYGZus{}per\PYGZus{}hour / (3600 * requests\PYGZus{}per\PYGZus{}second) * 1\PYGZus{}000\PYGZus{}000
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Стоимость 1M запросов}
+\[
+\mathrm{cost\_per\_1M} = \frac{\mathrm{price\_per\_hour}}{3600 \cdot \mathrm{requests\_per\_second}} \times 10^6
+\]
+\end{kevformula}
 
 Подставлять сюда \texttt{latency\_ms} нельзя: это время модели в батче, а не пропускная способность. И помните, что стоимость считается по занятой GPU, а не по числу одновременных клиентов.
 

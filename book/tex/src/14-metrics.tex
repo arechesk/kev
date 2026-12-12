@@ -51,31 +51,31 @@
 
 \textbf{ECE} (expected calibration error) --- средневзвешенная разница между уверенностью и точностью по бинам:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-ECE = sum\PYGZus{}b (n\PYGZus{}b / n) * |accuracy(b) \PYGZhy{} mean\PYGZus{}confidence(b)|
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{ECE}
+\[
+\mathrm{ECE} = \sum_b \frac{n_b}{n}\,\bigl|\mathrm{accuracy}(b) - \mathrm{mean\_confidence}(b)\bigr|
+\]
+\end{kevformula}
 
 Это эвристика: число бинов (по умолчанию 10) и их границы влияют на результат. ECE хорошо показывает грубую несогласованность («уверенность 0.9, точность 0.7»), но плохо различает модели с одинаковым средним смещением.
 
 \textbf{Brier} --- средний квадрат ошибки распределения:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-Brier = mean\PYGZus{}i sum\PYGZus{}k (p\PYGZus{}ik \PYGZhy{} 1[k = y\PYGZus{}i])\PYGZca{}2
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{Brier score}
+\[
+\mathrm{Brier} = \frac{1}{n}\sum_i \sum_k \bigl(p_{ik} - \mathbf{1}[k = y_i]\bigr)^2
+\]
+\end{kevformula}
 
 Он штрафует и за неверный ответ, и за слишком мягкое распределение. Это proper scoring rule: ожидаемая награда максимальна только при честных вероятностях.
 
 \textbf{NLL} --- отрицательный логарифм вероятности правильного ответа:
 
-\begin{kevcodebox}{Text}
-\begin{Verbatim}[commandchars=\\\{\}]
-NLL = \PYGZhy{}mean\PYGZus{}i log p\PYGZus{}i(y\PYGZus{}i)
-\end{Verbatim}
-\end{kevcodebox}
+\begin{kevformula}{NLL}
+\[
+\mathrm{NLL} = -\frac{1}{n}\sum_i \log p_i(y_i)
+\]
+\end{kevformula}
 
 Тоже proper scoring rule, но с сильным штрафом за уверенную ошибку: \texttt{p\ =\ 0.01} на правильном ответе даёт вклад 4.6. Именно NLL минимизирует \texttt{fit\_temperature}, потому что он чувствителен к форме распределения.
 

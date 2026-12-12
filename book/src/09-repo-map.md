@@ -25,7 +25,7 @@
 
 Контракт System One задаёт вход и выход. Внутри Kev путь выглядит так:
 
-```text
+```diagram
 JSONL / HTTP
    │
    ├─ 1. load_records / SystemOneRequest     kev.data, kev.api
@@ -120,7 +120,7 @@ JSONL / HTTP
 Проследим одну запись по функциям. В обучении всё начинается с `load_records`; в serving — с `SystemOneRequest`.
 Ниже — учебный путь, соответствующий обоим.
 
-```text
+```diagram
 load_records("train.jsonl")                     kev.data
   -> {"state": {...}, "questions": {...}, "_meta": {...}}
 materialize(record)                             kev.data

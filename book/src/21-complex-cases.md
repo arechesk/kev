@@ -125,7 +125,7 @@ Kev обучен на английских публичных источника
 
 Схема:
 
-```text
+```diagram
 image/audio -> OCR/ASR -> text (+ confidence) -> state -> decision model
 ```
 

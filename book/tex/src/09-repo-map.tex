@@ -22,7 +22,7 @@
 
 Контракт System One задаёт вход и выход. Внутри Kev путь выглядит так:
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 JSONL / HTTP
    │
@@ -105,7 +105,7 @@ JSONL / HTTP
 
 Проследим одну запись по функциям. В обучении всё начинается с \texttt{load\_records}; в serving --- с \texttt{SystemOneRequest}. Ниже --- учебный путь, соответствующий обоим.
 
-\begin{kevcodebox}{Text}
+\begin{kevcodebox}{Схема}
 \begin{Verbatim}[commandchars=\\\{\}]
 load\PYGZus{}records(\PYGZdq{}train.jsonl\PYGZdq{})                     kev.data
   \PYGZhy{}\PYGZgt{} \PYGZob{}\PYGZdq{}state\PYGZdq{}: \PYGZob{}...\PYGZcb{}, \PYGZdq{}questions\PYGZdq{}: \PYGZob{}...\PYGZcb{}, \PYGZdq{}\PYGZus{}meta\PYGZdq{}: \PYGZob{}...\PYGZcb{}\PYGZcb{}

@@ -8,10 +8,12 @@ Kev обучает не генерации, а распределение по �
 
 Функция потерь в `kev.train.batch_loss` складывается из трёх частей:
 
-```text
-loss = CE(ответы) + anchor_w * KL(ответы ‖ замороженная база)
-                 + perm_kl  * KL(ответы при порядке A ‖ ответы при порядке B)
-```
+:::formula Полный training loss
+\begin{aligned}
+\mathcal{L} &= \mathrm{CE}(\text{ответы}) + \lambda_{\mathrm{anchor}}\,\mathrm{KL}(\text{ответы} \,\|\, \text{замороженная база}) \\
+&\quad + \lambda_{\mathrm{perm}}\,\mathrm{KL}(\text{ответы при порядке A} \,\|\, \text{ответы при порядке B})
+\end{aligned}
+:::
 
 CE считается по каждому вопросу и усредняется по вопросам записи, затем взвешивается долей записи (`share`). Anchor и permutation добавляются только к тем записям, для которых они построены.
 
@@ -31,33 +33,33 @@ CE считается по каждому вопросу и усредняетс
 
 Для Choice и Noul базовый лосс — обычная cross-entropy:
 
-```text
-CE = -log p_y
-```
+:::formula Cross-entropy
+\mathrm{CE} = -\log p_y
+:::
 
 Она штрафует за низкую вероятность правильного варианта и ничего не говорит о распределении остальных. Из этого следуют три модификации.
 
 **Label smoothing** заменяет жёсткую метку на смесь с равномерным распределением:
 
-```text
-target = (1 - eps) * one_hot(y) + eps / K
-```
+:::formula Label smoothing
+\mathrm{target} = (1 - \varepsilon)\,\mathrm{one\_hot}(y) + \frac{\varepsilon}{K}
+:::
 
 Это снижает переуверенность и иногда улучшает калибровку. Цена — модель перестаёт быть уверенной там, где могла бы. Kev поддерживает `--label_smoothing`, но в релизном рецепте значение 0.
 
 **Brier** добавляет сумму квадратов ошибок по вероятностям:
 
-```text
-Brier = sum_i (p_i - y_i)^2
-```
+:::formula Brier score
+\mathrm{Brier} = \sum_i (p_i - y_i)^2
+:::
 
 Он штрафует всю вектору вероятностей, а не только правильный класс, и лучше согласуется с калибровкой. `--brier_w` задаёт вес добавки к CE.
 
 **Focal** умножает CE на `(1 - p_y)^gamma`:
 
-```text
-focal = -(1 - p_y)^gamma * log p_y
-```
+:::formula Focal loss
+\mathrm{focal} = -(1 - p_y)^{\gamma} \log p_y
+:::
 
 При `gamma > 0` лёгкие примеры дают меньший вклад, и модель больше учится на трудных. Помогает при дисбалансе, но может усилить шум в метках. `--focal_gamma 0` — обычная CE.
 
@@ -69,9 +71,9 @@ Score — упорядоченная шкала. Обычная CE знает т
 
 RPS (ranked probability score) сравнивает накопленные распределения:
 
-```text
-RPS = 1/(L-1) * sum_{k=1}^{L-1} (CDF_pred(k) - CDF_true(k))^2
-```
+:::formula RPS
+\mathrm{RPS} = \frac{1}{L-1}\sum_{k=1}^{L-1}\bigl(\mathrm{CDF}_{\mathrm{pred}}(k) - \mathrm{CDF}_{\mathrm{true}}(k)\bigr)^2
+:::
 
 где `L` — число уровней, `CDF` — накопленная вероятность. Ошибка «today вместо this week» даёт меньший RPS, чем «today вместо can wait».
 
@@ -81,9 +83,9 @@ RPS = 1/(L-1) * sum_{k=1}^{L-1} (CDF_pred(k) - CDF_true(k))^2
 
 Идея: ответ не должен зависеть от порядка вариантов. Для части записей (`--perm_frac`, по умолчанию 0.3) делается второй forward с перемешанными вариантами, и распределения сравниваются симметричной KL:
 
-```text
-KL = 0.5 * (KL(p ‖ q) + KL(q ‖ p))
-```
+:::formula Симметричная KL
+\mathrm{KL} = \frac{1}{2}\bigl(\mathrm{KL}(p \,\|\, q) + \mathrm{KL}(q \,\|\, p)\bigr)
+:::
 
 `--perm_kl` задаёт вес этого терма. Он не заменяет перестановку в данных, а дополняет её: данные учат инвариантности, KL штрафует за её нарушение на тех же записях.
 
@@ -93,9 +95,9 @@ KL = 0.5 * (KL(p ‖ q) + KL(q ‖ p))
 
 Anchor — это ответы замороженной базы на те же записи. KL к ним мягко удерживает модель от ухода:
 
-```text
-KL(p_new ‖ p_base)
-```
+:::formula Anchor KL
+\mathrm{KL}(p_{\mathrm{new}} \,\|\, p_{\mathrm{base}})
+:::
 
 Флаг `--anchor_w` задаёт вес, `--anchor` включает построение якорей через `kev.anchors`. Это дешевле, чем replay, потому что не требует держать публичные данные, но и защищает слабее: якорь фиксирует ответы базы, а не её поведение на новых текстах.
 
@@ -133,9 +135,9 @@ Kev использует AdamW с weight decay 0.01 на LoRA и голову. �
 
 `kev.train` использует `OneCycleLR` с `pct_start=0.1`: первые 10% шагов — разгон, затем спад. Это одновременно warmup и decay, без отдельных фаз.
 
-```text
-lr(t) = OneCycle(max_lr=--lr, total_steps=steps, pct_start=0.1)
-```
+:::formula OneCycle learning rate
+\mathrm{lr}(t) = \mathrm{OneCycle}(\mathrm{max\_lr} = \text{\texttt{--lr}},\; \mathrm{total\_steps} = \mathrm{steps},\; \mathrm{pct\_start} = 0.1)
+:::
 
 Warmup важен для стабильности: на первых шагах Adam ещё не накопил моменты, и большой lr может дать выброс. Спад важен для сходимости: к концу обучения шаги уменьшаются, и модель не прыгает вокруг минимума.
 
@@ -214,7 +216,7 @@ Warmup важен для стабильности: на первых шагах 
 
 ## 27.14 Псевдокод шага
 
-```text
+```pseudocode
 for each epoch:
     for each micro-batch:
         encodings = encode(batch)
@@ -283,7 +285,7 @@ Kev использует CE как основу, потому что ему ну
 
 Соберём картину одного optimizer step, чтобы термы перестали быть абстракцией.
 
-```text
+```pseudocode
 batch: 4 записи, в каждой 2 вопроса, у 30% записей есть перемешанная копия
 forward: logits[b][q] -> (K_q,) вероятности по вариантам
 CE:      sum_q CE(logits[q], y[q]) / 2  для каждой записи, затем среднее по 4

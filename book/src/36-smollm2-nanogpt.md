@@ -23,7 +23,7 @@ SmolLM2 и nanoGPT полезны в разных ситуациях.
 
 Независимо от базы, обвязка одна:
 
-```text
+```diagram
 state + question + options
           |
       tokenizer / encode
