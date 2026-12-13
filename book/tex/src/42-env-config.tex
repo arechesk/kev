@@ -288,7 +288,7 @@ fp32-веса
 Kev-0.8B & Qwen3.5-0.8B & \textasciitilde1.5 ГБ & \textasciitilde3 ГБ & L4, любой Apple Silicon \\
 Kev-4B & Qwen3.5-4B & \textasciitilde8.4 ГБ & \textasciitilde17 ГБ & L40S, H100, 32 ГБ Mac \\
 Kev-9B & Qwen3.5-9B & \textasciitilde18 ГБ & \textasciitilde36 ГБ & L40S/H100; fp32 merge требует \textasciitilde36 ГБ \\
-Kev-27B & Qwen3.8-27B & \textasciitilde55 ГБ (66 резидентных) & не грузится на 80 ГБ вместе с буферами & B200, H200, H100 80 ГБ \\
+Kev-27B & Qwen3.8-27B & \textasciitilde51 ГБ (66 резидентных) & не грузится на 80 ГБ вместе с буферами & B200, H200, H100 80 ГБ \\
 \end{longtable}
 
 У 27B есть отдельная причина всегда оставаться в bf16: чекпоинт обучен с \texttt{-\/-weights\_dtype\ bf16}, поэтому грузится bf16 и несвёрнутым. \texttt{LoadOptions} это учитывает: full/bf16-чекпоинты не сворачиваются, если не попросить \texttt{fused}. А \texttt{KEV\_DTYPE=fp32} для 27B на 80 ГБ не поместится вместе с serving-буферами.

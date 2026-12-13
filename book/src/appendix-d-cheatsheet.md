@@ -145,7 +145,7 @@ uv run python -m kev.rounds readout experiments/rounds/r19.json
 | Kev-0.8B | Qwen3.5-0.8B | ~1.5 ГБ | L4, любой Mac |
 | Kev-4B | Qwen3.5-4B | ~8.4 ГБ | L40S, H100, 32 ГБ Mac |
 | Kev-9B | Qwen3.5-9B | ~18 ГБ | L40S, H100, 32 ГБ Mac |
-| Kev-27B | Qwen3.8-27B | ~55 ГБ (66 резидентных) | B200, H200, H100 80 ГБ |
+| Kev-27B | Qwen3.8-27B | ~51 ГБ (66 резидентных) | B200, H200, H100 80 ГБ |
 
 ## D.9 Ollama и учебные модели
 

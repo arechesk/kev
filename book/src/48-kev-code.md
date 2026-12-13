@@ -22,25 +22,25 @@
 
 ```python
 # kev/api.py (фрагмент, с комментариями)
-def to_record(req: SystemOneRequest) -> dict:
-    # state может быть строкой или JSON-объектом; render() делает канонический текст.
-    state = render(req.state)
-
-    questions = []
-    for q in req.questions:
-        if q.kind == "choice":
-            # Choice/Noul: варианты становятся текстами "key: description".
-            opts = [f"{o.key}: {o.description}" for o in q.options]
-            questions.append({"instr": q.instruction, "options": opts})
-        elif q.kind == "score":
-            # Score: варианты — уровни шкалы в фиксированном порядке.
-            opts = [f"{level.value}: {level.label}" for level in q.levels]
-            questions.append({"instr": q.instruction, "options": opts})
-        ...
-    return {"state": state, "questions": questions}
+def to_record(req: SystemOneRequest):
+    """-> внутренняя запись для encode() плюс метаданные вопросов."""
+    qs, meta = [], []
+    for qid, q in req.questions.items():          # вопросы приходят словарём
+        if q.type == "noul":
+            c = q.criteria or {}
+            opts = [option_text("no", c.get("false")),
+                    option_text("yes", c.get("true"))]
+        elif q.type == "choice":
+            opts = [option_text(k, v) for k, v in q.criteria.items()]
+        else:                                      # score: уровни по порядку
+            opts = [render(x) for x in q.criteria]
+        qs.append({"instr": render(q.instructions), "options": opts, "label": 0})
+        meta.append({"id": qid, "type": q.type,
+                     "keys": question_keys(q.type, q.criteria)})
+    return {"state": render(req.state), "questions": qs}, meta
 ```
 
-Идея: формат текста стабилен. Если training рендерит иначе, чем serving, модель видит другой distribution.
+Идея: формат текста стабилен. Если training рендерит иначе, чем serving, модель видит другой distribution. Второй элемент возврата, `meta`, хранит имена ключей: по ним вероятности из `encode` снова превращаются в читаемый ответ.
 
 ## 48.3 Encode: текст становится тензорами
 

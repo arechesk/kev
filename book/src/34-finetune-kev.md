@@ -72,7 +72,7 @@ uv run python -m kev.train \
 Если код уже вызывает Jev/TypeSafe/System One, не переписывайте вопросы вручную. Скрипт ищет вызовы SDK, raw HTTP и похожие структуры:
 
 ```bash
-python3 scripts/extract_workload.py /path/to/repo --out workload.json
+python3 skills/kev-finetune/scripts/extract_workload.py /path/to/repo --out workload.json
 ```
 
 Он собирает литералы вопросов, помечает источник как `_source: file:line`, находит CSV/JSON/JSONL с признаками разметки. После этого ваша задача — дочитать найденные места и убрать все `_todo`. Это самый дешёвый способ получить production-shaped вопросы.
@@ -303,7 +303,7 @@ uv run python scripts/calibrate_checkpoint.py \
 
 ## Упражнения
 
-1. Запустите `python3 scripts/extract_workload.py` на небольшом репозитории с классификацией тикетов или модерацией. Найдите хотя бы один вопрос, который нельзя перенести в System One без уточнения criteria.
+1. Запустите `python3 skills/kev-finetune/scripts/extract_workload.py` на небольшом репозитории с классификацией тикетов или модерацией. Найдите хотя бы один вопрос, который нельзя перенести в System One без уточнения criteria.
 2. Возьмите 30 реальных размеченных строк и конвертируйте их через `convert_data.py`. Нарочно сломайте один label (например, score 1..5 вместо 0..4) и посмотрите, где ошибка обнаружится.
 3. С помощью `plan_size.py` оцените размер датасета для baseline accuracy 0.70 и желаемого gain 0.04. Затем повторите для gain 0.10. Объясните, почему второй план дешевле.
 4. Обучите smoke-run на маленьком `--n_per_source` и убедитесь, что `kev.benchmark --data ...` читает полученный checkpoint. Цель упражнения — воспроизводимый цикл, а не качество.

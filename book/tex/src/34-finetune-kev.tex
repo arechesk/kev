@@ -83,7 +83,7 @@ uv\PYG{+w}{ }run\PYG{+w}{ }python\PYG{+w}{ }\PYGZhy{}m\PYG{+w}{ }kev.train\PYG{+
 
 \begin{kevcodebox}{Bash}
 \begin{Verbatim}[commandchars=\\\{\}]
-python3\PYG{+w}{ }scripts/extract\PYGZus{}workload.py\PYG{+w}{ }/path/to/repo\PYG{+w}{ }\PYGZhy{}\PYGZhy{}out\PYG{+w}{ }workload.json
+python3\PYG{+w}{ }skills/kev\PYGZhy{}finetune/scripts/extract\PYGZus{}workload.py\PYG{+w}{ }/path/to/repo\PYG{+w}{ }\PYGZhy{}\PYGZhy{}out\PYG{+w}{ }workload.json
 \end{Verbatim}
 \end{kevcodebox}
 
@@ -405,7 +405,7 @@ OOM на GPU & Слишком большой batch/контекст & \texttt{-\
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Запустите \texttt{python3\ scripts/extract\_workload.py} на небольшом репозитории с классификацией тикетов или модерацией. Найдите хотя бы один вопрос, который нельзя перенести в System One без уточнения criteria.
+  Запустите \texttt{python3\ skills/kev-finetune/scripts/extract\_workload.py} на небольшом репозитории с классификацией тикетов или модерацией. Найдите хотя бы один вопрос, который нельзя перенести в System One без уточнения criteria.
 \item
   Возьмите 30 реальных размеченных строк и конвертируйте их через \texttt{convert\_data.py}. Нарочно сломайте один label (например, score 1..5 вместо 0..4) и посмотрите, где ошибка обнаружится.
 \item

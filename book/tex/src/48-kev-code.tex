@@ -40,26 +40,26 @@
 \begin{kevcodebox}{Python}
 \begin{Verbatim}[commandchars=\\\{\}]
 \PYG{c+c1}{\PYGZsh{} kev/api.py (фрагмент, с комментариями)}
-\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{to\PYGZus{}record}\PYG{p}{(}\PYG{n}{req}\PYG{p}{:} \PYG{n}{SystemOneRequest}\PYG{p}{)} \PYG{o}{\PYGZhy{}}\PYG{o}{\PYGZgt{}} \PYG{n+nb}{dict}\PYG{p}{:}
-    \PYG{c+c1}{\PYGZsh{} state может быть строкой или JSON\PYGZhy{}объектом; render() делает канонический текст.}
-    \PYG{n}{state} \PYG{o}{=} \PYG{n}{render}\PYG{p}{(}\PYG{n}{req}\PYG{o}{.}\PYG{n}{state}\PYG{p}{)}
-
-    \PYG{n}{questions} \PYG{o}{=} \PYG{p}{[}\PYG{p}{]}
-    \PYG{k}{for} \PYG{n}{q} \PYG{o+ow}{in} \PYG{n}{req}\PYG{o}{.}\PYG{n}{questions}\PYG{p}{:}
-        \PYG{k}{if} \PYG{n}{q}\PYG{o}{.}\PYG{n}{kind} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{choice}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:}
-            \PYG{c+c1}{\PYGZsh{} Choice/Noul: варианты становятся текстами \PYGZdq{}key: description\PYGZdq{}.}
-            \PYG{n}{opts} \PYG{o}{=} \PYG{p}{[}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{o}\PYG{o}{.}\PYG{n}{key}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{: }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{o}\PYG{o}{.}\PYG{n}{description}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}} \PYG{k}{for} \PYG{n}{o} \PYG{o+ow}{in} \PYG{n}{q}\PYG{o}{.}\PYG{n}{options}\PYG{p}{]}
-            \PYG{n}{questions}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{\PYGZob{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{instr}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{q}\PYG{o}{.}\PYG{n}{instruction}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{options}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{opts}\PYG{p}{\PYGZcb{}}\PYG{p}{)}
-        \PYG{k}{elif} \PYG{n}{q}\PYG{o}{.}\PYG{n}{kind} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{score}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:}
-            \PYG{c+c1}{\PYGZsh{} Score: варианты — уровни шкалы в фиксированном порядке.}
-            \PYG{n}{opts} \PYG{o}{=} \PYG{p}{[}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{level}\PYG{o}{.}\PYG{n}{value}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{: }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{level}\PYG{o}{.}\PYG{n}{label}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}} \PYG{k}{for} \PYG{n}{level} \PYG{o+ow}{in} \PYG{n}{q}\PYG{o}{.}\PYG{n}{levels}\PYG{p}{]}
-            \PYG{n}{questions}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{\PYGZob{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{instr}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{q}\PYG{o}{.}\PYG{n}{instruction}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{options}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{opts}\PYG{p}{\PYGZcb{}}\PYG{p}{)}
-        \PYG{o}{.}\PYG{o}{.}\PYG{o}{.}
-    \PYG{k}{return} \PYG{p}{\PYGZob{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{state}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{state}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{questions}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{questions}\PYG{p}{\PYGZcb{}}
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{to\PYGZus{}record}\PYG{p}{(}\PYG{n}{req}\PYG{p}{:} \PYG{n}{SystemOneRequest}\PYG{p}{)}\PYG{p}{:}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}\PYGZhy{}\PYGZgt{} внутренняя запись для encode() плюс метаданные вопросов.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{qs}\PYG{p}{,} \PYG{n}{meta} \PYG{o}{=} \PYG{p}{[}\PYG{p}{]}\PYG{p}{,} \PYG{p}{[}\PYG{p}{]}
+    \PYG{k}{for} \PYG{n}{qid}\PYG{p}{,} \PYG{n}{q} \PYG{o+ow}{in} \PYG{n}{req}\PYG{o}{.}\PYG{n}{questions}\PYG{o}{.}\PYG{n}{items}\PYG{p}{(}\PYG{p}{)}\PYG{p}{:}          \PYG{c+c1}{\PYGZsh{} вопросы приходят словарём}
+        \PYG{k}{if} \PYG{n}{q}\PYG{o}{.}\PYG{n}{type} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{noul}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:}
+            \PYG{n}{c} \PYG{o}{=} \PYG{n}{q}\PYG{o}{.}\PYG{n}{criteria} \PYG{o+ow}{or} \PYG{p}{\PYGZob{}}\PYG{p}{\PYGZcb{}}
+            \PYG{n}{opts} \PYG{o}{=} \PYG{p}{[}\PYG{n}{option\PYGZus{}text}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{no}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n}{c}\PYG{o}{.}\PYG{n}{get}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{false}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}\PYG{p}{)}\PYG{p}{,}
+                    \PYG{n}{option\PYGZus{}text}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{yes}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n}{c}\PYG{o}{.}\PYG{n}{get}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{true}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}\PYG{p}{)}\PYG{p}{]}
+        \PYG{k}{elif} \PYG{n}{q}\PYG{o}{.}\PYG{n}{type} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{choice}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:}
+            \PYG{n}{opts} \PYG{o}{=} \PYG{p}{[}\PYG{n}{option\PYGZus{}text}\PYG{p}{(}\PYG{n}{k}\PYG{p}{,} \PYG{n}{v}\PYG{p}{)} \PYG{k}{for} \PYG{n}{k}\PYG{p}{,} \PYG{n}{v} \PYG{o+ow}{in} \PYG{n}{q}\PYG{o}{.}\PYG{n}{criteria}\PYG{o}{.}\PYG{n}{items}\PYG{p}{(}\PYG{p}{)}\PYG{p}{]}
+        \PYG{k}{else}\PYG{p}{:}                                      \PYG{c+c1}{\PYGZsh{} score: уровни по порядку}
+            \PYG{n}{opts} \PYG{o}{=} \PYG{p}{[}\PYG{n}{render}\PYG{p}{(}\PYG{n}{x}\PYG{p}{)} \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n}{q}\PYG{o}{.}\PYG{n}{criteria}\PYG{p}{]}
+        \PYG{n}{qs}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{\PYGZob{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{instr}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{render}\PYG{p}{(}\PYG{n}{q}\PYG{o}{.}\PYG{n}{instructions}\PYG{p}{)}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{options}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{opts}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{label}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{l+m+mi}{0}\PYG{p}{\PYGZcb{}}\PYG{p}{)}
+        \PYG{n}{meta}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{\PYGZob{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{id}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{qid}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{type}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{q}\PYG{o}{.}\PYG{n}{type}\PYG{p}{,}
+                     \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{keys}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{question\PYGZus{}keys}\PYG{p}{(}\PYG{n}{q}\PYG{o}{.}\PYG{n}{type}\PYG{p}{,} \PYG{n}{q}\PYG{o}{.}\PYG{n}{criteria}\PYG{p}{)}\PYG{p}{\PYGZcb{}}\PYG{p}{)}
+    \PYG{k}{return} \PYG{p}{\PYGZob{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{state}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{render}\PYG{p}{(}\PYG{n}{req}\PYG{o}{.}\PYG{n}{state}\PYG{p}{)}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{questions}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{n}{qs}\PYG{p}{\PYGZcb{}}\PYG{p}{,} \PYG{n}{meta}
 \end{Verbatim}
 \end{kevcodebox}
 
-Идея: формат текста стабилен. Если training рендерит иначе, чем serving, модель видит другой distribution.
+Идея: формат текста стабилен. Если training рендерит иначе, чем serving, модель видит другой distribution. Второй элемент возврата, \texttt{meta}, хранит имена ключей: по ним вероятности из \texttt{encode} снова превращаются в читаемый ответ.
 
 \section{Encode: текст становится тензорами}
 
